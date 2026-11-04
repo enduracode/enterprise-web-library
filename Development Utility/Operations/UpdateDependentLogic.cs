@@ -1274,13 +1274,14 @@ class UpdateDependentLogic: Operation {
 	}
 
 	private void generateXmlSchemaLogic( string projectPath, string schemaPathInProject, string nameSpace, string codeFileName, bool useSvcUtil ) {
-		var projectGeneratedCodeFolderPath = EwlStatics.CombinePaths( projectPath, generatedCodeFolderName );
+		var schemaLogicFolderPath = EwlStatics.CombinePaths( projectPath, generatedCodeFolderName, "XML Schema Logic" );
 		if( useSvcUtil )
 			try {
 				TewlContrib.ProcessTools.RunProgram(
 					EwlStatics.CombinePaths( AppStatics.GetDotNetToolsFolderPath(), "SvcUtil" ),
-					"/d:\"" + projectGeneratedCodeFolderPath + "\" /noLogo \"" + EwlStatics.CombinePaths( projectPath, schemaPathInProject ) + "\" /o:\"" + codeFileName +
-					"\" /dconly /n:*," + nameSpace + " /ser:DataContractSerializer",
+					$"""
+					 /d:"{schemaLogicFolderPath}" /noLogo "{EwlStatics.CombinePaths( projectPath, schemaPathInProject )}" /o:"{codeFileName}" /dconly /n:*,{nameSpace} /ser:DataContractSerializer
+					 """,
 					"",
 					true );
 			}
@@ -1288,20 +1289,21 @@ class UpdateDependentLogic: Operation {
 				throw new UserCorrectableException( "Failed to generate XML schema logic using SvcUtil.", e );
 			}
 		else {
-			Directory.CreateDirectory( projectGeneratedCodeFolderPath );
+			Directory.CreateDirectory( schemaLogicFolderPath );
 			try {
 				TewlContrib.ProcessTools.RunProgram(
 					EwlStatics.CombinePaths( AppStatics.GetDotNetToolsFolderPath(), "xsd" ),
-					"/nologo \"" + EwlStatics.CombinePaths( projectPath, schemaPathInProject ) + "\" /c /n:" + nameSpace + " /o:\"" + projectGeneratedCodeFolderPath +
-					"\"",
+					$"""
+					 /nologo "{EwlStatics.CombinePaths( projectPath, schemaPathInProject )}" /c /n:{nameSpace} /o:"{schemaLogicFolderPath}"
+					 """,
 					"",
 					true );
 			}
 			catch( Exception e ) {
 				throw new UserCorrectableException( "Failed to generate XML schema logic using xsd.", e );
 			}
-			var outputCodeFilePath = EwlStatics.CombinePaths( projectGeneratedCodeFolderPath, Path.GetFileNameWithoutExtension( schemaPathInProject ) + ".cs" );
-			var desiredCodeFilePath = EwlStatics.CombinePaths( projectGeneratedCodeFolderPath, codeFileName );
+			var outputCodeFilePath = EwlStatics.CombinePaths( schemaLogicFolderPath, Path.GetFileNameWithoutExtension( schemaPathInProject ) + ".cs" );
+			var desiredCodeFilePath = EwlStatics.CombinePaths( schemaLogicFolderPath, codeFileName );
 			if( outputCodeFilePath != desiredCodeFilePath )
 				try {
 					IoMethods.MoveFile( outputCodeFilePath, desiredCodeFilePath );
