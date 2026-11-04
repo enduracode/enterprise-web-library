@@ -72,10 +72,10 @@ The generator is `updateOpenCodeConfig` in `Development Utility\Operations\Updat
 
 | Generated output in this system | Source in EWL |
 |---|---|
-| `opencode.jsonc`, `.claude\settings.json`, `.claude\CLAUDE.md` | `updateOpenCodeConfig` |
+| `opencode.jsonc` | `updateOpenCodeConfig` |
 | `Library\Generated Code\EWL Agent Rules.md` | `Library\Files\Agent Rules.md` |
-| EWL-prefixed agents in `.opencode\agents\` and `.claude\agents\` | `Library\Files\Agents\`, including Claude Code preambles |
-| EWL-prefixed skills in `.agents\skills\` and `.claude\skills\` | `Library\Files\Agent Skills\` |
+| EWL-prefixed agents in `.opencode\agents\` | `Library\Files\Agents\` |
+| EWL-prefixed skills in `.agents\skills\` | `Library\Files\Agent Skills\` |
 | `.opencode\plugins\ewl\` package | `Library\Files\OpenCode Plugins\` |
 
 Do not edit these generated outputs directly. Edit the source, then regenerate with a DU containing the changes. Non-EWL agents, skills, tools, and system-specific commands outside these owned locations may be edited directly. This system's own `AGENTS.md` is hand-maintained.

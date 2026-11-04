@@ -1383,15 +1383,6 @@ class UpdateDependentLogic: Operation {
 			    "instructions": [{{instructionsPath}}]
 			  }
 			  """ );
-		Directory.CreateDirectory( EwlStatics.CombinePaths( installation.GeneralLogic.Path, ".claude" ) );
-		File.WriteAllText(
-			EwlStatics.CombinePaths( installation.GeneralLogic.Path, ".claude", "settings.json" ),
-			new JsonObject
-				{
-					[ "autoMemoryEnabled" ] = false,
-					[ "permissions" ] =
-						new JsonObject { [ "allow" ] = new JsonArray( "Bash", "Edit", "Write", "Read", "Glob", "Grep", "WebFetch", "WebSearch", "NotebookEdit" ) }
-				}.ToJsonStringWithSimpleEscaping( writeIndented: true ) );
 
 		var agentsFolderPath = EwlStatics.CombinePaths( installation.GeneralLogic.Path, ".opencode", "agents" );
 		if( Directory.Exists( agentsFolderPath ) )
@@ -1403,39 +1394,18 @@ class UpdateDependentLogic: Operation {
 				EwlStatics.CombinePaths( ConfigurationStatics.FilesFolderPath, "Agents", fileName ),
 				EwlStatics.CombinePaths( agentsFolderPath, EwlStatics.EwlInitialism.ToLowerInvariant() + '-' + fileName ) );
 
-		var claudeAgentsFolderPath = EwlStatics.CombinePaths( installation.GeneralLogic.Path, ".claude", "agents" );
-		if( Directory.Exists( claudeAgentsFolderPath ) )
-			foreach( var fileName in IoMethods.GetFileNamesInFolder( claudeAgentsFolderPath )
-				        .Where( i => i.StartsWith( EwlStatics.EwlInitialism.ToLowerInvariant() + '-' ) ) )
-				IoMethods.DeleteFile( EwlStatics.CombinePaths( claudeAgentsFolderPath, fileName ) );
-		Directory.CreateDirectory( claudeAgentsFolderPath );
-		foreach( var fileName in IoMethods.GetFileNamesInFolder( EwlStatics.CombinePaths( ConfigurationStatics.FilesFolderPath, "Agents" ) ) ) {
-			var lines = File.ReadAllLines( EwlStatics.CombinePaths( ConfigurationStatics.FilesFolderPath, "Agents", fileName ) );
-			File.WriteAllLines(
-				EwlStatics.CombinePaths( claudeAgentsFolderPath, EwlStatics.EwlInitialism.ToLowerInvariant() + '-' + fileName ),
-				File.ReadAllLines( EwlStatics.CombinePaths( ConfigurationStatics.FilesFolderPath, "Agents", "Claude Code", fileName ) )
-					.Concat( lines[ ( Array.IndexOf( lines, "---", 1 ) + 1 ).. ] ) );
-		}
-
 		var pluginFolderName = EwlStatics.EwlInitialism.ToLowerInvariant();
 		var pluginFolderPath = EwlStatics.CombinePaths( installation.GeneralLogic.Path, ".opencode", "plugins", pluginFolderName );
 		IoMethods.DeleteFolder( pluginFolderPath );
 		IoMethods.CopyFolder( EwlStatics.CombinePaths( ConfigurationStatics.FilesFolderPath, "OpenCode Plugins" ), pluginFolderPath, false );
 
-		if( !installation.DevelopmentInstallationLogic.SystemIsEwl ) {
+		if( !installation.DevelopmentInstallationLogic.SystemIsEwl )
 			IoMethods.CopyFile(
 				EwlStatics.CombinePaths( ConfigurationStatics.FilesFolderPath, "Agent Rules.md" ),
 				EwlStatics.CombinePaths(
 					installation.DevelopmentInstallationLogic.LibraryPath,
 					generatedCodeFolderName,
 					$"{EwlStatics.EwlInitialism} Agent Rules.md" ) );
-			File.WriteAllText(
-				EwlStatics.CombinePaths( installation.GeneralLogic.Path, ".claude", "CLAUDE.md" ),
-				$"""
-				 @Library/{generatedCodeFolderName}/{EwlStatics.EwlInitialism} Agent Rules.md
-				 @AGENTS.md
-				 """ );
-		}
 
 		var skillsFolderPath = EwlStatics.CombinePaths( installation.GeneralLogic.Path, ".agents", "skills" );
 		if( Directory.Exists( skillsFolderPath ) )
@@ -1443,13 +1413,6 @@ class UpdateDependentLogic: Operation {
 				        .Where( i => i.StartsWith( EwlStatics.EwlInitialism.ToLowerInvariant() + '-' ) ) )
 				IoMethods.DeleteFolder( EwlStatics.CombinePaths( skillsFolderPath, folderName ) );
 		IoMethods.CopyFolder( EwlStatics.CombinePaths( ConfigurationStatics.FilesFolderPath, "Agent Skills" ), skillsFolderPath, false );
-
-		var claudeSkillsFolderPath = EwlStatics.CombinePaths( installation.GeneralLogic.Path, ".claude", "skills" );
-		if( Directory.Exists( claudeSkillsFolderPath ) )
-			foreach( var folderName in IoMethods.GetFolderNamesInFolder( claudeSkillsFolderPath )
-				        .Where( i => i.StartsWith( EwlStatics.EwlInitialism.ToLowerInvariant() + '-' ) ) )
-				IoMethods.DeleteFolder( EwlStatics.CombinePaths( claudeSkillsFolderPath, folderName ) );
-		IoMethods.CopyFolder( EwlStatics.CombinePaths( ConfigurationStatics.FilesFolderPath, "Agent Skills" ), claudeSkillsFolderPath, false );
 	}
 
 	private string getSystemPathInRepository( DevelopmentInstallation installation ) {
@@ -1606,13 +1569,6 @@ class UpdateDependentLogic: Operation {
 		writer.WriteLine( $".opencode/plugins/{EwlStatics.EwlInitialism.ToLowerInvariant()}" );
 		writer.WriteLine( $".opencode/plugins/{EwlStatics.EwlInitialism.ToLowerInvariant()}{FileExtensions.JavaScript}" );
 		writer.WriteLine( $".agents/skills/{EwlStatics.EwlInitialism.ToLowerInvariant()}-*" );
-		writer.WriteLine( ".claude/settings.json" );
-		writer.WriteLine( ".mcp.json" );
-		writer.WriteLine( $".claude/{EwlStatics.EwlInitialism.ToLowerInvariant()}/" );
-		writer.WriteLine( $".claude/agents/{EwlStatics.EwlInitialism.ToLowerInvariant()}-*" );
-		writer.WriteLine( ".claude/hooks/" );
-		writer.WriteLine( ".claude/CLAUDE.md" );
-		writer.WriteLine( $".claude/skills/{EwlStatics.EwlInitialism.ToLowerInvariant()}-*" );
 		writer.WriteLine();
 		writer.WriteLine( "Solution Files/bin/" );
 		writer.WriteLine( "Solution Files/obj/" );

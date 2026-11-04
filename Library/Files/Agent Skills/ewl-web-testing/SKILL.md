@@ -42,7 +42,7 @@ ewl-web-testing/
 The project pins Microsoft.Playwright and targets .NET 10. Empty Directory.Build
 files isolate it from a parent application’s MSBuild imports. It deliberately has
 no EWL dependency. Maintain these sources in EWL’s `Library/Files/Agent Skills/`;
-the DU recursively distributes them to `.agents/skills/` and `.claude/skills/`.
+the DU recursively distributes them to `.agents/skills/`.
 Never build in the skill directory: `bin`, `obj`, browsers, test scenarios, logs,
 screenshots, and authentication artifacts belong in a disposable workspace.
 

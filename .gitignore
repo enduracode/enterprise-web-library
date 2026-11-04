@@ -17,13 +17,6 @@ Error Log.txt
 .opencode/plugins/ewl
 .opencode/plugins/ewl.js
 .agents/skills/ewl-*
-.claude/settings.json
-.mcp.json
-.claude/ewl/
-.claude/agents/ewl-*
-.claude/hooks/
-.claude/CLAUDE.md
-.claude/skills/ewl-*
 
 Core/bin/
 Core/obj/

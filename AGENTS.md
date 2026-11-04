@@ -136,9 +136,9 @@ When invoking `ewl-cleanup` on another system, supply its **target system direct
 
 | Generated output | Source |
 |---|---|
-| `opencode.jsonc`, `.claude\settings.json` | `updateOpenCodeConfig` |
-| EWL-prefixed agents in `.opencode\agents\` and `.claude\agents\` | `Library\Files\Agents\`, including Claude Code preambles |
-| EWL-prefixed skills in `.agents\skills\` and `.claude\skills\` | `Library\Files\Agent Skills\` |
+| `opencode.jsonc` | `updateOpenCodeConfig` |
+| EWL-prefixed agents in `.opencode\agents\` | `Library\Files\Agents\` |
+| EWL-prefixed skills in `.agents\skills\` | `Library\Files\Agent Skills\` |
 | `.opencode\plugins\ewl\` package | `Library\Files\OpenCode Plugins\` |
 
 Non-EWL agents, skills, tools, and system-specific commands outside these owned locations may be edited directly. This repository's `AGENTS.md` is hand-maintained.
