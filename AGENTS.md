@@ -137,6 +137,7 @@ When invoking `ewl-cleanup` on another system, supply its **target system direct
 | Generated output | Source |
 |---|---|
 | `opencode.jsonc` | `updateOpenCodeConfig` |
+| `Generated Code\EWL ReSharper Settings.DotSettings` | `Library\Files\ReSharper Settings.DotSettings` |
 | EWL-prefixed agents in `.opencode\agents\` | `Library\Files\Agents\` |
 | EWL-prefixed skills in `.agents\skills\` | `Library\Files\Agent Skills\` |
 | `.opencode\plugins\ewl\` package | `Library\Files\OpenCode Plugins\` |

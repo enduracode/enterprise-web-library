@@ -1332,7 +1332,7 @@ class UpdateDependentLogic: Operation {
 						 installation.ExistingInstallationLogic.RuntimeConfiguration.SystemUsesLegacyEwl == true ? $"{InstallationConfiguration.ConfigurationFolderName} New" :
 							 InstallationConfiguration.ConfigurationFolderName )}\ReSharper Settings.DotSettings</s:String>
 				 	<s:Boolean x:Key="/Default/Environment/InjectedLayers/FileInjectedLayer/=05EBF8F119D84B4B92F9F0399ECB948E/@KeyIndexDefined">True</s:Boolean>
-				 	<s:String x:Key="/Default/Environment/InjectedLayers/FileInjectedLayer/=87BDBF1965C117468DCA5BFA8DB0DF75/RelativePath/@EntryValue">..\Library\{generatedCodeFolderName}\{defaultSettingsFileName}</s:String>
+				 	<s:String x:Key="/Default/Environment/InjectedLayers/FileInjectedLayer/=87BDBF1965C117468DCA5BFA8DB0DF75/RelativePath/@EntryValue">..\{generatedCodeFolderName}\{defaultSettingsFileName}</s:String>
 				 	<s:Boolean x:Key="/Default/Environment/InjectedLayers/FileInjectedLayer/=87BDBF1965C117468DCA5BFA8DB0DF75/@KeyIndexDefined">True</s:Boolean>
 				 	<s:Boolean x:Key="/Default/Environment/InjectedLayers/InjectedLayerCustomization/=File05EBF8F119D84B4B92F9F0399ECB948E/@KeyIndexDefined">True</s:Boolean>
 				 	<s:String x:Key="/Default/Environment/InjectedLayers/InjectedLayerCustomization/=File05EBF8F119D84B4B92F9F0399ECB948E/DisplayName/@EntryValue">Custom</s:String>
@@ -1348,18 +1348,46 @@ class UpdateDependentLogic: Operation {
 			EwlStatics.CombinePaths(
 				installation.SystemIsTewl()
 					? EwlStatics.CombinePaths( installation.GeneralLogic.Path, "Shared" )
-					: EwlStatics.CombinePaths( installation.DevelopmentInstallationLogic.LibraryPath, generatedCodeFolderName ),
+					: EwlStatics.CombinePaths( installation.GeneralLogic.Path, generatedCodeFolderName ),
 				defaultSettingsFileName ) );
 	}
 
 	private void updateOpenCodeConfig( DevelopmentInstallation installation ) {
+		var agentsFolderPath = EwlStatics.CombinePaths( installation.GeneralLogic.Path, ".opencode", "agents" );
+		if( Directory.Exists( agentsFolderPath ) )
+			foreach( var fileName in IoMethods.GetFileNamesInFolder( agentsFolderPath )
+				        .Where( i => i.StartsWith( EwlStatics.EwlInitialism.ToLowerInvariant() + '-' ) ) )
+				IoMethods.DeleteFile( EwlStatics.CombinePaths( agentsFolderPath, fileName ) );
+		foreach( var fileName in IoMethods.GetFileNamesInFolder( EwlStatics.CombinePaths( ConfigurationStatics.FilesFolderPath, "Agents" ) ) )
+			IoMethods.CopyFile(
+				EwlStatics.CombinePaths( ConfigurationStatics.FilesFolderPath, "Agents", fileName ),
+				EwlStatics.CombinePaths( agentsFolderPath, EwlStatics.EwlInitialism.ToLowerInvariant() + '-' + fileName ) );
+
+		var pluginFolderName = EwlStatics.EwlInitialism.ToLowerInvariant();
+		var pluginFolderPath = EwlStatics.CombinePaths( installation.GeneralLogic.Path, ".opencode", "plugins", pluginFolderName );
+		IoMethods.DeleteFolder( pluginFolderPath );
+		IoMethods.CopyFolder( EwlStatics.CombinePaths( ConfigurationStatics.FilesFolderPath, "OpenCode Plugins" ), pluginFolderPath, false );
+
+		const string rulesFileName = $"{EwlStatics.EwlInitialism} Agent Rules.md";
+		if( !installation.DevelopmentInstallationLogic.SystemIsEwl )
+			IoMethods.CopyFile(
+				EwlStatics.CombinePaths( ConfigurationStatics.FilesFolderPath, "Agent Rules.md" ),
+				EwlStatics.CombinePaths( installation.GeneralLogic.Path, generatedCodeFolderName, rulesFileName ) );
+
+		var skillsFolderPath = EwlStatics.CombinePaths( installation.GeneralLogic.Path, ".agents", "skills" );
+		if( Directory.Exists( skillsFolderPath ) )
+			foreach( var folderName in IoMethods.GetFolderNamesInFolder( skillsFolderPath )
+				        .Where( i => i.StartsWith( EwlStatics.EwlInitialism.ToLowerInvariant() + '-' ) ) )
+				IoMethods.DeleteFolder( EwlStatics.CombinePaths( skillsFolderPath, folderName ) );
+		IoMethods.CopyFolder( EwlStatics.CombinePaths( ConfigurationStatics.FilesFolderPath, "Agent Skills" ), skillsFolderPath, false );
+
 		var nugetGlobalPackagesPattern = EwlStatics.CombinePaths(
 			SettingsUtility.GetGlobalPackagesFolder( Settings.LoadDefaultSettings( installation.GeneralLogic.Path ) ),
 			"**" );
 		var instructionsPath = installation.DevelopmentInstallationLogic.SystemIsEwl
 			                       ? ""
 			                       : $"""
-			                          "Library/{generatedCodeFolderName}/{EwlStatics.EwlInitialism} Agent Rules.md"
+			                          "{generatedCodeFolderName}/{rulesFileName}"
 			                          """;
 		File.WriteAllText(
 			EwlStatics.CombinePaths( installation.GeneralLogic.Path, "opencode.jsonc" ),
@@ -1383,36 +1411,6 @@ class UpdateDependentLogic: Operation {
 			    "instructions": [{{instructionsPath}}]
 			  }
 			  """ );
-
-		var agentsFolderPath = EwlStatics.CombinePaths( installation.GeneralLogic.Path, ".opencode", "agents" );
-		if( Directory.Exists( agentsFolderPath ) )
-			foreach( var fileName in IoMethods.GetFileNamesInFolder( agentsFolderPath )
-				        .Where( i => i.StartsWith( EwlStatics.EwlInitialism.ToLowerInvariant() + '-' ) ) )
-				IoMethods.DeleteFile( EwlStatics.CombinePaths( agentsFolderPath, fileName ) );
-		foreach( var fileName in IoMethods.GetFileNamesInFolder( EwlStatics.CombinePaths( ConfigurationStatics.FilesFolderPath, "Agents" ) ) )
-			IoMethods.CopyFile(
-				EwlStatics.CombinePaths( ConfigurationStatics.FilesFolderPath, "Agents", fileName ),
-				EwlStatics.CombinePaths( agentsFolderPath, EwlStatics.EwlInitialism.ToLowerInvariant() + '-' + fileName ) );
-
-		var pluginFolderName = EwlStatics.EwlInitialism.ToLowerInvariant();
-		var pluginFolderPath = EwlStatics.CombinePaths( installation.GeneralLogic.Path, ".opencode", "plugins", pluginFolderName );
-		IoMethods.DeleteFolder( pluginFolderPath );
-		IoMethods.CopyFolder( EwlStatics.CombinePaths( ConfigurationStatics.FilesFolderPath, "OpenCode Plugins" ), pluginFolderPath, false );
-
-		if( !installation.DevelopmentInstallationLogic.SystemIsEwl )
-			IoMethods.CopyFile(
-				EwlStatics.CombinePaths( ConfigurationStatics.FilesFolderPath, "Agent Rules.md" ),
-				EwlStatics.CombinePaths(
-					installation.DevelopmentInstallationLogic.LibraryPath,
-					generatedCodeFolderName,
-					$"{EwlStatics.EwlInitialism} Agent Rules.md" ) );
-
-		var skillsFolderPath = EwlStatics.CombinePaths( installation.GeneralLogic.Path, ".agents", "skills" );
-		if( Directory.Exists( skillsFolderPath ) )
-			foreach( var folderName in IoMethods.GetFolderNamesInFolder( skillsFolderPath )
-				        .Where( i => i.StartsWith( EwlStatics.EwlInitialism.ToLowerInvariant() + '-' ) ) )
-				IoMethods.DeleteFolder( EwlStatics.CombinePaths( skillsFolderPath, folderName ) );
-		IoMethods.CopyFolder( EwlStatics.CombinePaths( ConfigurationStatics.FilesFolderPath, "Agent Skills" ), skillsFolderPath, false );
 	}
 
 	private string getSystemPathInRepository( DevelopmentInstallation installation ) {
@@ -1550,6 +1548,7 @@ class UpdateDependentLogic: Operation {
 		writer.WriteLine( installation.ExistingInstallationLogic.RuntimeConfiguration.SystemName + reSharperSolutionExtension + ".DotSettings" );
 		writer.WriteLine( installation.ExistingInstallationLogic.RuntimeConfiguration.SystemName + reSharperSolutionExtension + ".DotSettings.user" );
 		writer.WriteLine( "opencode.jsonc" );
+		writer.WriteLine( generatedCodeFolderName + "/" );
 		writer.WriteLine( $"{InstallationFileStatics.WebFrameworkStaticFilesFolderName}/" );
 		if( !dataMigratorProjectExists )
 			writer.WriteLine( $"{IsuStatics.DataMigratorProjectName}/" );

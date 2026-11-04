@@ -73,7 +73,8 @@ The generator is `updateOpenCodeConfig` in `Development Utility\Operations\Updat
 | Generated output in this system | Source in EWL |
 |---|---|
 | `opencode.jsonc` | `updateOpenCodeConfig` |
-| `Library\Generated Code\EWL Agent Rules.md` | `Library\Files\Agent Rules.md` |
+| `Generated Code\EWL Agent Rules.md` | `Library\Files\Agent Rules.md` |
+| `Generated Code\EWL ReSharper Settings.DotSettings` | `Library\Files\ReSharper Settings.DotSettings` |
 | EWL-prefixed agents in `.opencode\agents\` | `Library\Files\Agents\` |
 | EWL-prefixed skills in `.agents\skills\` | `Library\Files\Agent Skills\` |
 | `.opencode\plugins\ewl\` package | `Library\Files\OpenCode Plugins\` |
