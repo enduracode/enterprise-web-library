@@ -177,6 +177,7 @@ Non-EWL agents, skills, tools, and system-specific commands outside these owned 
 - **Spaces inside angle brackets for generics are NOT used**: `Func<Instant>`, `IReadOnlyCollection<T>`
 - Opening brace on same line as declaration: `public class Foo {`
 - Expression-bodied members for single-expression methods
+- Keep private helper methods non-static when they are used only by instance methods, even if they do not access instance state. This keeps them in the instance-method flow with their callers under ReSharper’s member ordering rather than moving them to the top.
 - Multi-line argument lists: closing paren/brace on same line as last arg, or
   each arg on its own line indented with a tab
 

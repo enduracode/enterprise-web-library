@@ -108,6 +108,7 @@ Follow surrounding code and system-specific conventions, with these EWL defaults
 - At a necessary synchronous boundary (such as `SystemInitializer.CleanUpStatics`), bridge async operations with `Task.Run( async () => await operation() ).Wait()` for no result, or `.Result` for a returned value. Do not use `.GetAwaiter().GetResult()` for this bridge. Keep async callers async; use the bridge only where the calling contract is synchronous.
 - Tabs for indentation. Spaces inside parentheses and attribute brackets: `( value )`, `[ Test ]`. No spaces inside generic angle brackets: `Func<Instant>`.
 - Opening braces on the declaration line. Prefer expression-bodied members for single expressions.
+- Keep private helper methods non-static when they are used only by instance methods, even if they do not access instance state. This keeps them in the instance-method flow with their callers under ReSharper’s member ordering rather than moving them to the top.
 - Preserve non-ASCII typography in prose; do not convert curly quotes to straight quotes. Use ordinary targeted edits with literal Unicode characters when needed, and preserve code syntax and literal data.
 - Strings should be nullable only when `null` means something distinct from empty. Optional string parameters normally default to `""`.
 - Prefer applicable EWL/TEWL helpers such as `.ToCollection()`, `.Materialize()`, and `.ToComponents()`. Consult the abstraction inventory when implementing utility-like behavior; do not replace existing helpers with manual equivalents.
