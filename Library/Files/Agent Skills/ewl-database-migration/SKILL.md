@@ -57,6 +57,37 @@ public class CreateRooms: ForwardOnlyMigration {
 }
 ```
 
+## Validation placement
+
+Prefer application validation over in-database application/business rules. Follow
+[the data-access skill’s validation-placement guidance](../ewl-data-access/SKILL.md#validation-placement)
+when choosing UI or modification-class validation, including commit-time callbacks.
+
+Avoid adding database CHECK constraints, triggers, or stored procedures solely to
+implement application validation, such as requiring a nonblank friendly name or
+at least one of two identity fields. Require a concrete, documented reason for an
+exception, such as independent database writers or an invariant requiring
+database-level concurrency enforcement.
+
+Retain appropriate structural database constraints:
+
+- Primary keys and foreign keys.
+- Uniqueness, including partial or expression-based unique indexes where needed.
+- Nullability and appropriate column types and lengths.
+- Singleton-table enforcement, such as a CHECK constraint restricting a global
+  row’s primary key to one permitted value. Together with the primary key, this
+  enforces at most one row; it does not ensure that a row exists.
+
+Do not replace database uniqueness enforcement with an application-only
+check-before-write, which is vulnerable to concurrent writes. Migration SQL
+remains appropriate for schema changes and data transformations.
+
+When moving existing database validation into application code, cover all relevant
+write paths at the appropriate UI or shared validation boundaries before removing
+the database enforcement, and remove obsolete constraint-error mappings. Account
+for already-applied migrations; editing an old
+migration alone does not update an existing database.
+
 ## Identifier names
 
 Pass raw, unquoted names to fluent APIs: `.Table( "Orders" )`, not

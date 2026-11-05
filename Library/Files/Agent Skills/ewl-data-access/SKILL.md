@@ -229,6 +229,36 @@ mechanism described below.
 
 ## Modifications
 
+### Validation placement
+
+For ordinary user input, prefer UI validation that uses the form’s available data
+and places errors on the relevant fields.
+
+Use validation in hand-written EWL modification partial classes only when **both**
+conditions hold:
+
+1. The placement does not worsen the UI error experience.
+2. Non-UI callers need the validation **or** placing it there simplifies implementation.
+
+Do not introduce queries in `preUpdate` merely to reconstruct unchanged values for
+input validation. When the criteria above are met and validation needs resulting
+database state, consider registering `AddCommitTimeValidationMethod` callbacks
+from the relevant modification hooks. Retrieve resulting state inside the callback;
+capture stable identifiers rather than mutable modification objects or stale rows.
+
+In EWL’s web and automatic modification flows, commit-time callbacks execute after
+the data-access cache is reset and re-enabled. This allows related writes to finish
+and validations to share cached retrievals; it does not eliminate the first query.
+Callbacks may run at the end of a modification phase before the outer transaction
+commits. Return an empty string for success or a user-correctable error message for
+failure; EWL aggregates these messages into `DataModificationException`. These are
+general modification errors, not field-specific UI errors, so commit-time validation
+must still satisfy both placement criteria. For immediate user-correctable failures
+in modification logic, use `DataModificationException`.
+
+For database-versus-application validation, structural constraints, and migration
+transitions, see [the database-migration skill](../ewl-database-migration/SKILL.md#validation-placement).
+
 ### Modification timestamps
 
 Use the timestamp for the logical operation so related modifications in the same
