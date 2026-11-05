@@ -1366,23 +1366,26 @@ class UpdateDependentLogic: Operation {
 	}
 
 	private void updateOpenCodeConfig( DevelopmentInstallation installation ) {
-		var agentsFolderPath = EwlStatics.CombinePaths( installation.GeneralLogic.Path, ".opencode", "agents" );
-		if( Directory.Exists( agentsFolderPath ) )
-			foreach( var fileName in IoMethods.GetFileNamesInFolder( agentsFolderPath )
-				        .Where( i => i.StartsWith( EwlStatics.EwlInitialism.ToLowerInvariant() + '-' ) ) )
-				IoMethods.DeleteFile( EwlStatics.CombinePaths( agentsFolderPath, fileName ) );
-		foreach( var fileName in IoMethods.GetFileNamesInFolder( EwlStatics.CombinePaths( ConfigurationStatics.FilesFolderPath, "Agents" ) ) )
-			IoMethods.CopyFile(
-				EwlStatics.CombinePaths( ConfigurationStatics.FilesFolderPath, "Agents", fileName ),
-				EwlStatics.CombinePaths( agentsFolderPath, EwlStatics.EwlInitialism.ToLowerInvariant() + '-' + fileName ) );
+		var generatedCodeFolderPath = EwlStatics.CombinePaths( installation.GeneralLogic.Path, generatedCodeFolderName );
 
-		var pluginFolderName = EwlStatics.EwlInitialism.ToLowerInvariant();
-		var pluginFolderPath = EwlStatics.CombinePaths( installation.GeneralLogic.Path, ".opencode", "plugins", pluginFolderName );
-		IoMethods.DeleteFolder( pluginFolderPath );
-		IoMethods.CopyFolder( EwlStatics.CombinePaths( ConfigurationStatics.FilesFolderPath, "OpenCode Plugins" ), pluginFolderPath, false );
+		var namePrefix = EwlStatics.EwlInitialism.ToLowerInvariant() + '-';
+		CodeGenerationStatics.UpdateGeneratedFiles(
+			EwlStatics.CombinePaths( installation.GeneralLogic.Path, ".opencode", "agents" ),
+			generatedCodeFolderPath,
+			folderPath => {
+				foreach( var fileName in IoMethods.GetFileNamesInFolder( EwlStatics.CombinePaths( ConfigurationStatics.FilesFolderPath, "Agents" ) ) )
+					IoMethods.CopyFile(
+						EwlStatics.CombinePaths( ConfigurationStatics.FilesFolderPath, "Agents", fileName ),
+						EwlStatics.CombinePaths( folderPath, namePrefix + fileName ) );
+			},
+			preservationPredicate: path => !path.StartsWith( namePrefix, StringComparison.Ordinal ) );
+
+		CodeGenerationStatics.UpdateGeneratedFiles(
+			EwlStatics.CombinePaths( installation.GeneralLogic.Path, ".opencode", "plugins", EwlStatics.EwlInitialism.ToLowerInvariant() ),
+			generatedCodeFolderPath,
+			folderPath => IoMethods.CopyFolder( EwlStatics.CombinePaths( ConfigurationStatics.FilesFolderPath, "OpenCode Plugins" ), folderPath, false ) );
 
 		const string rulesFileName = $"{EwlStatics.EwlInitialism} Agent Rules.md";
-		var generatedCodeFolderPath = EwlStatics.CombinePaths( installation.GeneralLogic.Path, generatedCodeFolderName );
 		CodeGenerationStatics.UpdateGeneratedFiles(
 			generatedCodeFolderPath,
 			generatedCodeFolderPath,
@@ -1394,12 +1397,11 @@ class UpdateDependentLogic: Operation {
 			},
 			preservationPredicate: path => !Path.GetExtension( path ).Equals( ".md", StringComparison.OrdinalIgnoreCase ) );
 
-		var skillsFolderPath = EwlStatics.CombinePaths( installation.GeneralLogic.Path, ".agents", "skills" );
-		if( Directory.Exists( skillsFolderPath ) )
-			foreach( var folderName in IoMethods.GetFolderNamesInFolder( skillsFolderPath )
-				        .Where( i => i.StartsWith( EwlStatics.EwlInitialism.ToLowerInvariant() + '-' ) ) )
-				IoMethods.DeleteFolder( EwlStatics.CombinePaths( skillsFolderPath, folderName ) );
-		IoMethods.CopyFolder( EwlStatics.CombinePaths( ConfigurationStatics.FilesFolderPath, "Agent Skills" ), skillsFolderPath, false );
+		CodeGenerationStatics.UpdateGeneratedFiles(
+			EwlStatics.CombinePaths( installation.GeneralLogic.Path, ".agents", "skills" ),
+			generatedCodeFolderPath,
+			folderPath => IoMethods.CopyFolder( EwlStatics.CombinePaths( ConfigurationStatics.FilesFolderPath, "Agent Skills" ), folderPath, false ),
+			preservationPredicate: path => !path.StartsWith( namePrefix, StringComparison.Ordinal ) );
 
 		var nugetGlobalPackagesPattern = EwlStatics.CombinePaths(
 			SettingsUtility.GetGlobalPackagesFolder( Settings.LoadDefaultSettings( installation.GeneralLogic.Path ) ),
