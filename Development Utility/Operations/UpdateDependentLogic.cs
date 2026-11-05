@@ -1239,8 +1239,8 @@ class UpdateDependentLogic: Operation {
 		CodeGenerationStatics.UpdateGeneratedFiles(
 			EwlStatics.CombinePaths( projectPath, generatedCodeFolderName ),
 			EwlStatics.CombinePaths( installation.GeneralLogic.Path, generatedCodeFolderName ),
-			stagingFolderPath => {
-				using var writer = new StreamWriter( EwlStatics.CombinePaths( stagingFolderPath, "Main.g.cs" ), false, Encoding.UTF8 );
+			folderPath => {
+				using var writer = new StreamWriter( EwlStatics.CombinePaths( folderPath, "Main.g.cs" ), false, Encoding.UTF8 );
 				writer.WriteLine( "#nullable enable" );
 				codeWriter( writer );
 			},
@@ -1349,13 +1349,20 @@ class UpdateDependentLogic: Operation {
 				 """,
 				Encoding.UTF8 );
 
-		IoMethods.CopyFile(
-			EwlStatics.CombinePaths( ConfigurationStatics.FilesFolderPath, "ReSharper Settings.DotSettings" ),
-			EwlStatics.CombinePaths(
-				installation.SystemIsTewl()
-					? EwlStatics.CombinePaths( installation.GeneralLogic.Path, "Shared" )
-					: EwlStatics.CombinePaths( installation.GeneralLogic.Path, generatedCodeFolderName ),
-				defaultSettingsFileName ) );
+		if( installation.SystemIsTewl() )
+			IoMethods.CopyFile(
+				EwlStatics.CombinePaths( ConfigurationStatics.FilesFolderPath, "ReSharper Settings.DotSettings" ),
+				EwlStatics.CombinePaths( installation.GeneralLogic.Path, "Shared", defaultSettingsFileName ) );
+		else {
+			var generatedCodeFolderPath = EwlStatics.CombinePaths( installation.GeneralLogic.Path, generatedCodeFolderName );
+			CodeGenerationStatics.UpdateGeneratedFiles(
+				generatedCodeFolderPath,
+				generatedCodeFolderPath,
+				folderPath => IoMethods.CopyFile(
+					EwlStatics.CombinePaths( ConfigurationStatics.FilesFolderPath, "ReSharper Settings.DotSettings" ),
+					EwlStatics.CombinePaths( folderPath, defaultSettingsFileName ) ),
+				preservationPredicate: path => !Path.GetExtension( path ).Equals( ".DotSettings", StringComparison.OrdinalIgnoreCase ) );
+		}
 	}
 
 	private void updateOpenCodeConfig( DevelopmentInstallation installation ) {
@@ -1375,10 +1382,17 @@ class UpdateDependentLogic: Operation {
 		IoMethods.CopyFolder( EwlStatics.CombinePaths( ConfigurationStatics.FilesFolderPath, "OpenCode Plugins" ), pluginFolderPath, false );
 
 		const string rulesFileName = $"{EwlStatics.EwlInitialism} Agent Rules.md";
-		if( !installation.DevelopmentInstallationLogic.SystemIsEwl )
-			IoMethods.CopyFile(
-				EwlStatics.CombinePaths( ConfigurationStatics.FilesFolderPath, "Agent Rules.md" ),
-				EwlStatics.CombinePaths( installation.GeneralLogic.Path, generatedCodeFolderName, rulesFileName ) );
+		var generatedCodeFolderPath = EwlStatics.CombinePaths( installation.GeneralLogic.Path, generatedCodeFolderName );
+		CodeGenerationStatics.UpdateGeneratedFiles(
+			generatedCodeFolderPath,
+			generatedCodeFolderPath,
+			folderPath => {
+				if( !installation.DevelopmentInstallationLogic.SystemIsEwl )
+					IoMethods.CopyFile(
+						EwlStatics.CombinePaths( ConfigurationStatics.FilesFolderPath, "Agent Rules.md" ),
+						EwlStatics.CombinePaths( folderPath, rulesFileName ) );
+			},
+			preservationPredicate: path => !Path.GetExtension( path ).Equals( ".md", StringComparison.OrdinalIgnoreCase ) );
 
 		var skillsFolderPath = EwlStatics.CombinePaths( installation.GeneralLogic.Path, ".agents", "skills" );
 		if( Directory.Exists( skillsFolderPath ) )
