@@ -241,8 +241,78 @@ For an existing source, use `dotnet nuget update source EnduraCode` with the sam
 credential arguments. Do not use `--store-password-in-clear-text` on Windows.
 If paste is incomplete, try Windows Terminal’s Ctrl+Shift+V or right-click paste;
 check `$password.Length` without revealing its value. Confirm/create the local-feed
-directory before adding it. Verify with an actual solution restore; listing sources
-alone does not establish authentication or package access.
+directory before adding it. Complete the shared-folder setup below before using an
+actual solution restore to verify authentication and package access; listing sources
+alone does not establish either.
+
+### Shared NuGet global-packages and scratch folders
+
+The developer and dedicated account build in the same checkouts. NuGet restore
+writes absolute package paths into shared `obj` files, so per-user package folders
+can break Visual Studio, Roslyn, and ReSharper analysis after an agent build.
+Configure shared folders before the first solution restore or build:
+
+| Environment variable | Location under the resolved EWL infrastructure folder |
+|---|---|
+| `NUGET_PACKAGES` | `NuGet\Packages` |
+| `NUGET_SCRATCH` | `NuGet\Scratch` |
+
+For the usual infrastructure location, these are
+`C:\Enterprise Web Library\NuGet\Packages` and
+`C:\Enterprise Web Library\NuGet\Scratch`. Preserve capitalization. The scratch
+folder must also be shared: NuGet uses it for inter-process locks protecting the
+global-packages folder. Do not share the entire Windows temporary directory,
+HTTP cache, plugin cache, credentials, or personal profile.
+
+1. Under **each account**, record `dotnet nuget locals global-packages --list`
+   and `dotnet nuget locals temp --list`, plus process/user/machine values of
+   `NUGET_PACKAGES` and `NUGET_SCRATCH`. Check applicable NuGet settings and
+   `RestorePackagesPath` overrides for conflicts. Resolve conflicting custom
+   choices with the human rather than silently replacing them. Record the exact
+   old per-user global-packages paths for later deletion.
+2. Coordinate closing Visual Studio and stopping builds/restores before migration.
+   Inventory global .NET tools that depend on the old package folders; record
+   tool IDs and versions and arrange reinstalling affected tools after migration.
+   Do not stop unrelated processes or interrupt the agent service mid-operation.
+3. Create both shared directories. Section 1 should already have established
+   inherited Modify access to the EWL infrastructure folder. Verify that both
+   accounts can read, create, and delete their own disposable probe files in
+   each shared directory, and can read/delete the other account's probes.
+   Preserve existing ACLs; request human administrator assistance for missing
+   access rather than assuming ownership grants access to the other account.
+4. Have the human set both variables at **machine scope** from elevated
+   PowerShell, using the resolved paths:
+
+   ```powershell
+   [Environment]::SetEnvironmentVariable('NUGET_PACKAGES', 'C:\Enterprise Web Library\NuGet\Packages', 'Machine')
+   [Environment]::SetEnvironmentVariable('NUGET_SCRATCH', 'C:\Enterprise Web Library\NuGet\Scratch', 'Machine')
+   ```
+
+   Remove or align conflicting user overrides under each account with human
+   approval. Refresh personal IDE/terminal and dedicated-server environments;
+   coordinate a human-run server restart after saving setup progress. A fresh
+   child shell can still inherit stale values from its parent. Verify the actual
+   effective variables and both `dotnet nuget locals` results under each account;
+   do not infer success from registry values alone.
+5. Force a restore of the agreed shared solution using the shared locations.
+   Inspect `obj\project.assets.json` and generated NuGet props to confirm they
+   reference the shared global-packages folder, not either personal cache.
+   Verify restore under both identities and a representative agent build. Ask
+   the human to confirm Visual Studio analysis recovers after reopening/reloading.
+6. After successful migration, **delete both recorded old per-user
+   global-packages folders** with the owning account or human administrator's
+   assistance. Close consumers first if files are locked. Validate that each
+   deletion target is an old per-user package folder, not the new shared folder,
+   a profile root, `.nuget` itself, or a reparse point. Never delete NuGet
+   configuration, credentials, tool manifests, or unrelated caches. Do not use
+   `dotnet nuget locals global-packages --clear` after switching locations: it
+   would clear the new shared folder instead. Reinstall affected global tools
+   and verify them; verify restore/build again with the old folders absent.
+
+Record pending restarts, personal-account checks, cache deletions, and IDE
+confirmation as incomplete when blocked. Do not claim completion based only on
+the dedicated account's environment or a successful restore before old-cache
+deletion.
 
 ## 4. Database access
 
