@@ -95,6 +95,9 @@ their parent.
 
 ## Page content
 
+For the standard UI shell, application-level `AppEwfUiProvider` configuration,
+navigation, branding, and styling, see [ewl-ui](../ewl-ui/SKILL.md).
+
 `UiPageContent` provides the standard EWL UI chrome (sidebar, content area).
 Use `BasicPageContent` for pages without the EWL UI shell. The `Add` method
 is chainable:
@@ -119,17 +122,13 @@ and can only add additional ones. A child's `userCanAccess` never loosens the
 parent's. To access a child, the user must pass
 `parentConditions && childConditions`.
 
-When linking to a page, always check `UserCanAccess` to avoid linking to
-pages the user cannot reach:
-
-```csharp
-var page = new ServiceOrder( id );
-if( page.UserCanAccess )
-	// create hyperlink
-```
-
-The framework throws an exception if you create a link to an unauthorized
-page, to prevent users from ever seeing "access denied" errors.
+Resource-backed `HyperlinkSetup` automatically omits inaccessible destinations
+when used by action-list consumers such as global navigation. Do not duplicate
+destination authorization checks solely to hide these setups. Direct
+`EwfHyperlink` construction is different: check `UserCanAccess` or use an
+omission-capable API before constructing a link to a potentially inaccessible
+resource. See [ewl-ui](../ewl-ui/SKILL.md#navigation-and-accessibility-filtering)
+for filtering scope and exceptions. Destination access control is still required.
 
 ## Request dispatching
 

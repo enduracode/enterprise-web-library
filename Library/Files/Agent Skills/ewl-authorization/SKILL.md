@@ -50,6 +50,11 @@ never mark a private report `IsIntermediateInstallationPublicResource`.
 
 ## Verification
 
+For resource-backed `HyperlinkSetup` omission and global/entity/page navigation,
+see [ewl-ui](../ewl-ui/SKILL.md#navigation-and-accessibility-filtering). Avoid
+duplicating destination checks just to hide these setups; retain resource and
+operation authorization independently of navigation visibility.
+
 Exercise direct page and export requests as anonymous, allowed, and denied
 users. Change a report/run identifier to another user's; ensure denied calls never
 fetch protected data or emit file bytes. Where supported, test account deactivation
