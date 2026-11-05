@@ -1236,14 +1236,18 @@ class UpdateDependentLogic: Operation {
 			writer.WriteLine( "</Project>" );
 		}
 
-		var generatedCodeFolderPath = EwlStatics.CombinePaths( projectPath, generatedCodeFolderName );
-		if( !installation.ExistingInstallationLogic.RuntimeConfiguration.SystemUsesLegacyEwl.HasValue )
-			IoMethods.DeleteFolder( generatedCodeFolderPath );
-		Directory.CreateDirectory( generatedCodeFolderPath );
-		using( var writer = new StreamWriter( EwlStatics.CombinePaths( generatedCodeFolderPath, "Main.g.cs" ), false, Encoding.UTF8 ) ) {
-			writer.WriteLine( "#nullable enable" );
-			codeWriter( writer );
-		}
+		CodeGenerationStatics.UpdateGeneratedFiles(
+			EwlStatics.CombinePaths( projectPath, generatedCodeFolderName ),
+			EwlStatics.CombinePaths( installation.GeneralLogic.Path, generatedCodeFolderName ),
+			stagingFolderPath => {
+				using var writer = new StreamWriter( EwlStatics.CombinePaths( stagingFolderPath, "Main.g.cs" ), false, Encoding.UTF8 );
+				writer.WriteLine( "#nullable enable" );
+				codeWriter( writer );
+			},
+			preservationPredicate: path => path.Equals( "XML Schema Logic", StringComparison.Ordinal ) ||
+			                               ( installation.ExistingInstallationLogic.RuntimeConfiguration.SystemUsesLegacyEwl == true &&
+			                                 projectName.Equals( "Library", StringComparison.Ordinal ) &&
+			                                 new[] { "ISU.cs", "Installation Custom Configuration.cs" }.Contains( path, StringComparer.Ordinal ) ) );
 	}
 
 	private string externalFunctionalityProviderPath =>
