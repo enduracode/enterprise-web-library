@@ -7,9 +7,12 @@ Standard mode is the default. `/adhoc` selects ad hoc mode for the current sessi
 | Pre-edit formatting and formatting-only commit | Follow the workflow below | Skip |
 | Abstraction-review and cleanup subagents | Follow the workflow below | Skip |
 | Running-application preflight, application startup, runtime verification | When relevant to the task | Only when explicitly requested |
-| Generation, builds, and non-runtime verification | As needed for the change | As needed for the change |
+| Generation and builds | As needed for the change | Only when explicitly requested |
+| Other non-runtime verification | As needed for the change | As needed for the change |
 
 Do not perform skipped formatting or review workflows manually as a substitute. Explicit user instructions may waive verification or request a particular check without changing the session mode. Source ownership, code conventions, and preservation of existing work apply in both modes.
+
+In ad hoc mode, the generation and build restrictions override requirements elsewhere to regenerate or build after changes, including generation-input changes. Do not trigger generation or builds indirectly through tests or other verification commands unless explicitly requested; use no-build options or skip checks that require them.
 
 ## Project Overview
 
