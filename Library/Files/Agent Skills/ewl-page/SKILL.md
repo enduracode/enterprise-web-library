@@ -1,7 +1,15 @@
 ---
 name: ewl-page
-description: Create and configure EWL pages with parameters, URL routing, parent hierarchy, and access control
+description: Create, modify, or review EWL page classes, including small edits; covers member ordering, parameters, URL routing, parent hierarchy, and access control
 ---
+
+## Page member ordering
+
+When adding, moving, or reviewing page members, read
+[member ordering](references/member-ordering.md) and follow its logical
+lifecycle order. This applies across `ResourceBase` and `PageBase`, not as
+separate ancestor-first groups. Keep related private helpers near their
+callers. Ordering applied by the cleanup agent takes precedence.
 
 ## Creating a page
 

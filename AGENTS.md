@@ -178,6 +178,8 @@ Non-EWL agents, skills, tools, and system-specific commands outside these owned 
 - Opening brace on same line as declaration: `public class Foo {`
 - Expression-bodied members for single-expression methods
 - Keep private helper methods non-static when they are used only by instance methods, even if they do not access instance state. This keeps them in the instance-method flow with their callers under ReSharper’s member ordering rather than moving them to the top.
+- Order overrides and interface implementations consistently with their base-class/interface declarations. Across multiple contracts or inheritance levels, follow the established logical execution/call-tree order rather than automatically grouping ancestor members first. Use the framework implementation and established examples to determine that order, keeping related private helpers near their callers. Ordering imposed by the cleanup agent takes precedence; do not undo its member reordering.
+- Load `ewl-page` whenever creating, modifying, or reviewing EWL page classes, including small edits. Follow its page-member ordering reference when adding, moving, or reviewing members.
 - Multi-line argument lists: closing paren/brace on same line as last arg, or
   each arg on its own line indented with a tab
 

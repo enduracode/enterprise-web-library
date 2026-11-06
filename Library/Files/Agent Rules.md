@@ -109,6 +109,7 @@ Follow surrounding code and system-specific conventions, with these EWL defaults
 - Tabs for indentation. Spaces inside parentheses and attribute brackets: `( value )`, `[ Test ]`. No spaces inside generic angle brackets: `Func<Instant>`.
 - Opening braces on the declaration line. Prefer expression-bodied members for single expressions.
 - Keep private helper methods non-static when they are used only by instance methods, even if they do not access instance state. This keeps them in the instance-method flow with their callers under ReSharper’s member ordering rather than moving them to the top.
+- Order overrides and interface implementations consistently with their base-class/interface declarations. Across multiple contracts or inheritance levels, follow the established logical execution/call-tree order rather than automatically grouping ancestor members first. Use the framework implementation and established examples to determine that order, keeping related private helpers near their callers. Ordering imposed by the cleanup agent takes precedence; do not undo its member reordering.
 - Preserve non-ASCII typography in prose; do not convert curly quotes to straight quotes. Use ordinary targeted edits with literal Unicode characters when needed, and preserve code syntax and literal data.
 - Strings should be nullable only when `null` means something distinct from empty. Optional string parameters normally default to `""`.
 - Prefer applicable EWL/TEWL helpers such as `.ToCollection()`, `.Materialize()`, and `.ToComponents()`. Consult the abstraction inventory when implementing utility-like behavior; do not replace existing helpers with manual equivalents.
@@ -124,7 +125,7 @@ Follow surrounding code and system-specific conventions, with these EWL defaults
 
 Load the relevant skill when the task calls for it rather than duplicating its guidance here:
 
-- `ewl-page`: page directives, parameters, URL routing, entity setups, and access control.
+- `ewl-page`: load whenever creating, modifying, or reviewing EWL page classes, including small edits. Covers page directives, parameters, URL routing, entity setups, access control, and member ordering. Follow its page-member ordering reference when adding, moving, or reviewing members.
 - `ewl-page-advanced`: forms, postbacks, validation, and component state.
 - `ewl-data-access`: retrievals, modifications, generated form controls, sequences, and row constants.
 - `ewl-configuration`: installation custom/shared configuration, schema changes, named accessors, and centralized `GlobalStatics` initialization.
