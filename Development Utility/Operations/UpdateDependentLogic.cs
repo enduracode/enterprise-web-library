@@ -432,7 +432,7 @@ class UpdateDependentLogic: Operation {
 				writer.WriteLine( "csharp_style_prefer_primary_constructors = false" );
 				writer.WriteLine( "dotnet_diagnostic.IDE0051.severity = none" );
 				writer.WriteLine( "dotnet_diagnostic.IDE1006.severity = none" );
-				writer.WriteLine( "[*.{xml,xsd}]" );
+				writer.WriteLine( "[*.{xml,xsd,csproj,slnx}]" );
 				writer.WriteLine( "indent_style = tab" );
 				writer.WriteLine( "tab_width = 2" );
 				if( !installation.DevelopmentInstallationLogic.SystemIsEwl && !installation.SystemIsTewl() && File.Exists( customSyncLogicPath ) ) {
