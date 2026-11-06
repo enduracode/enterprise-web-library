@@ -96,6 +96,23 @@ unrelated child for unintended access, and run NUnit as the dedicated account.
 
 ## 2. Complete global configuration and agent rules
 
+First make the shared OpenCode executable available on the dedicated account’s
+user PATH. Locate `%ProgramFiles%\OpenCode\opencode.exe` and verify it with its
+absolute path; do not install or upgrade OpenCode if it is missing. Add its
+directory to that account’s persistent **user** PATH only if an equivalent entry
+is absent, comparing case-insensitively and allowing for environment-variable
+expansion and trailing separators. Preserve all existing entries and do not
+change machine PATH or the scheduled task’s absolute executable path.
+
+The running server retains its inherited environment. Use the absolute executable
+path for setup commands until a coordinated human-run server restart refreshes
+PATH; a new session or child shell alone does not refresh the server environment.
+After restart, verify from the actual dedicated-account server shell that
+`Get-Command opencode` resolves to the shared executable and `opencode --version`
+succeeds. If another executable takes precedence, resolve the conflict with the
+human rather than silently replacing it. Record this runtime check as pending
+until verified; registry values or a temporary shell PATH change are insufficient.
+
 Resolve the dedicated account’s config directory with `opencode debug paths config`.
 The ordinary location is `%USERPROFILE%\.config\opencode`, not `.opencode`.
 Read `AGENTS.md` and the existing `opencode.json` or `opencode.jsonc` before editing.
