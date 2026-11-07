@@ -18,8 +18,7 @@ description: Compose EWL reports with shared calculations, filters, charts, tabl
    If runs are shared across requests, publish owner and result atomically and
    synchronize storage/counters. Test overlapping insertion, read, and export—not
    merely two sequential reports with different IDs.
-4. Use typed page parameters/form validation (`ewl-page`, `ewl-page-advanced`),
-   `EwfTable` (`ewl-table`), and `Chart`, `ChartSetup`, `ChartDataSet`. Chart includes
+4. Use typed page parameters/form validation and `EwfTable` (load `ewl-web-framework` for their task references), and `Chart`, `ChartSetup`, `ChartDataSet`. Chart includes
    table/Excel facilities; inspect them before introducing parallel UI/export code.
    Check chart display limits so labels/data and exported scope agree.
 5. Read `references/exports.md` for protected PDF/Excel delivery. Use one calculation

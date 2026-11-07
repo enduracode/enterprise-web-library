@@ -1,7 +1,6 @@
----
-name: ewl-table
-description: Build data tables with EwfTable including pagination, sorting, row activation, selection, and group actions
----
+# Tables
+
+Load `ewl-data-access` when retrieving or modifying persisted rows and `ewl-authorization` for protected rows or bulk operations. Read [forms](forms.md) when composing custom postbacks and [member ordering](member-ordering.md) when adding/moving/reviewing page members.
 
 ## Basic table
 
@@ -29,8 +28,7 @@ EwfTable.Create(
 
 ## Field sizing
 
-Field sizes use proportions (not required to sum to 100%). The
-`.ToPercentage()` call is just a helper:
+Field sizes use proportions (not required to sum to 100%). The `.ToPercentage()` call is just a helper:
 
 ```csharp
 fields: new EwfTableField( size: 1.ToPercentage() )
@@ -60,15 +58,13 @@ setup: EwfTableItemSetup.Create(
 
 ## Item limiting
 
-`defaultItemLimit` limits initially visible rows for performance. Users can
-show more via built-in buttons:
+`defaultItemLimit` limits initially visible rows for performance. Users can show more via built-in buttons:
 
 ```csharp
 EwfTable.Create( defaultItemLimit: DataRowLimit.Fifty )
 ```
 
-Available limits: `DataRowLimit.Fifty`, `DataRowLimit.FiveHundred`,
-`DataRowLimit.Unlimited`.
+Available limits: `DataRowLimit.Fifty`, `DataRowLimit.FiveHundred`, `DataRowLimit.Unlimited`.
 
 ## Table actions
 
@@ -118,8 +114,7 @@ ColumnPrimaryTable.Create( fields: /* ... */ )
 
 ## AddData selector
 
-The `AddData` method takes a data sequence and a selector function. Selectors
-only execute for rows that are actually drawn (respecting item limits):
+The `AddData` method takes a data sequence and a selector function. Selectors only execute for rows that are actually drawn (respecting item limits):
 
 ```csharp
 .AddData(
@@ -131,16 +126,26 @@ only execute for rows that are actually drawn (respecting item limits):
 
 ## Selectable rows with group actions
 
-For tables with checkboxes and bulk operations, use `selectedItemActions`
-and `ItemIdCell`:
+For tables with checkboxes and bulk operations, use `selectedItemActions` and row identities supplied through `EwfTableItemSetup.Create`. The table supplies the checkbox column; do not add an `ItemIdCell`.
 
 ```csharp
 EwfTable.Create(
-	selectedItemActions: new SelectedItemAction<int>( "Delete Selected", ids => { /* delete logic */ } )
+	idBase: "records",
+	selectedItemActions: SelectedItemAction.CreateWithFullPostBackBehavior<int>( "Delete selected", ids => { /* authorize, validate, then delete */ } )
 		.ToCollection() )
 .AddData(
 	rows,
 	i => EwfTableItem.Create(
-		new EwfTableItemSetup( id: i.Id ),
-		i.Name.ToCell().Materialize() ) )
+		EwfTableItemSetup.Create( id: new SpecifiedValue<int>( i.Id ) ),
+		i.Name.ToCell() ) )
 ```
+
+Keep IDs unique and stable. EWL checks for a nonempty selection; the operation must still resolve all IDs server-side, recheck caller authority and current eligibility/ownership, and validate the entire batch before writes. Use the framework-managed modification transaction. Do not silently discard unauthorized or missing IDs. Explain whether selection applies only to the displayed page; this example does not retain selections across navigation.
+
+## Sorting and numbered paging
+
+`defaultItemLimit` provides show-more behavior, not database or numbered pagination. `AddData` enumerates its supplied data even when it defers constructing individual displayed items. Do not mistake limiting rendered items for a bounded database query, and do not accumulate totals inside the selector.
+
+Sorting is application-owned: use validated sort/direction page parameters, header hyperlinks, and an ordered source sequence. Allowlist supported sort keys. Apply the chosen ordering plus a stable ID tie-breaker before paging. For numbered paging, retrieve one authorized page of data and its count, pass that page to the table with `DataRowLimit.Unlimited`, and compose previous/next links preserving filters and ordering. Sort links should reset the page. Do not invent sort-key or numbered-pagination parameters on `EwfTableField` or `EwfTable`.
+
+Current source contracts: `Core/EnterpriseWebFramework/Layout/Tables/EwfTable.cs`, `EwfTableItemSetup.cs`, `SelectedItemAction.cs`, and `TableStatics.cs`. Verify the consuming package; older examples using public `SelectedItemAction<T>` or `EwfTableItemSetup` constructors are not current.

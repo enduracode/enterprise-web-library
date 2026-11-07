@@ -42,7 +42,7 @@ UID reuse. Keep concrete schema and provisioning decisions in a system-owned ski
 
 `ResourceBase.GetLogInPage(TrustedUrl)` can select the custom login page and inherits
 from the parent by default. Verify actual routing and return-URL handling with
-`ewl-page`; do not blindly copy an authorization bypass from another system.
+`ewl-web-framework`; do not blindly copy an authorization bypass from another system.
 The development Select User page is not evidence that external authentication works.
 Test the custom page itself, including fresh invalid credentials despite an existing
 cached session, ineligible external accounts, local eligibility restrictions where

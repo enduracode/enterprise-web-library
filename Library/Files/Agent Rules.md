@@ -128,12 +128,10 @@ Follow surrounding code and system-specific conventions, with these EWL defaults
 
 Load the relevant skill when the task calls for it rather than duplicating its guidance here:
 
-- `ewl-page`: load whenever creating, modifying, or reviewing EWL page classes, including small edits. Covers page directives, parameters, URL routing, entity setups, access control, and member ordering. Follow its page-member ordering reference when adding, moving, or reviewing members.
-- `ewl-page-advanced`: forms, postbacks, validation, and component state.
+- `ewl-web-framework`: load whenever creating, modifying, or reviewing EWL pages or web UI, including small edits. Routes to page declarations, routing, forms, interactive updates, tables, navigation, styling, and shared capabilities. Follow its member-ordering reference when adding, moving, or reviewing page members.
 - `ewl-data-access`: retrievals, modifications, generated form controls, sequences, and row constants.
 - `ewl-configuration`: installation custom/shared configuration, schema changes, named accessors, and centralized `GlobalStatics` initialization.
 - `ewl-database-migration`: schema changes and migration workflow.
-- `ewl-table`: EWF tables, sorting, paging, and selection.
 - `ewl-user-management`: users, roles, and identity providers.
 
 EWL source: https://github.com/enduracode/enterprise-web-library

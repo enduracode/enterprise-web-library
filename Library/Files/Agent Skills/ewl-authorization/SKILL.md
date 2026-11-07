@@ -8,7 +8,7 @@ description: Protect EWL pages, exports, supporting resources, and domain operat
 1. Enumerate entry points: page, PDF/Excel download, supporting resource, postback,
    custom endpoint, and any worker. Write down who may view versus modify each.
 2. Use an authenticated resource/entity-setup parent and small named domain checks.
-   Consult `ewl-page` for declarations/routing and `ewl-user-management` for identity.
+   Consult `ewl-web-framework` for declarations/routing and `ewl-user-management` for identity.
    `ResourceBase.userCanAccess` defaults to true. Parent/entity-setup restrictions
    run before child restrictions; navigation visibility is not authorization.
 3. Place each export under the protected hierarchy or explicitly apply the same
@@ -51,7 +51,7 @@ never mark a private report `IsIntermediateInstallationPublicResource`.
 ## Verification
 
 For resource-backed `HyperlinkSetup` omission and global/entity/page navigation,
-see [ewl-ui](../ewl-ui/SKILL.md#navigation-and-accessibility-filtering). Avoid
+see [UI and navigation](../ewl-web-framework/references/ui-navigation.md#navigation-and-accessibility-filtering). Avoid
 duplicating destination checks just to hide these setups; retain resource and
 operation authorization independently of navigation visibility.
 
