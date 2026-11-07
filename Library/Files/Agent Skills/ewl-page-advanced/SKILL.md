@@ -151,3 +151,58 @@ var content = new UiPageContent(
 	dataUpdateModificationMethod: () => { foreach( var m in modMethods ) m(); },
 	isAutoDataUpdater: true );
 ```
+
+## Combined add/edit pages
+
+For a page that adds records with an explicit submit action and edits existing
+records using automatic data updates, prefer separate branches with an early
+return for edit mode. Share the controls through a private instance helper
+accepting the generated modification object. Avoid repeating mode conditions
+across action selection, footer buttons, and data-update settings.
+
+The example assumes a nullable `ServiceOrderId` page parameter and a
+`serviceOrderRow` field loaded in `init` when the ID is present:
+
+```csharp
+protected override string getResourceName() => serviceOrderRow is not null ? "Service order" : "Add service order";
+
+protected override PageContent getContent() {
+	if( serviceOrderRow is not null ) {
+		var update = serviceOrderRow.ToModification();
+		return new UiPageContent( dataUpdateModificationMethod: () => update.Execute(), isAutoDataUpdater: true )
+			.Add( getFormItemList( update ) );
+	}
+
+	var insert = ServiceOrdersModification.CreateForInsert();
+	// Set application-specific defaults here.
+
+	return FormState.ExecuteWithActions(
+		PostBack.CreateFull(
+			modificationMethod: () => {
+				insert.ServiceOrderId = MainSequence.GetNextValue();
+				insert.Execute();
+			},
+			actionGetter: () => new PostBackAction( ParentResource ) ),
+		() => new UiPageContent( contentFootActions: new ButtonSetup( ResourceName ) ).Add( getFormItemList( insert ) ) );
+}
+
+private FlowComponent getFormItemList( ServiceOrdersModification mod ) =>
+	FormItemList.CreateStack()
+		.AddItem( mod.GetCustomerNameFormItem( false ) )
+		.AddItem( mod.GetCustomerEmailFormItem( false ) );
+```
+
+`PageBase` already calls `getContent` within the page’s `DataUpdate` action
+scope, so edit mode needs no additional `ExecuteWithActions`. The modification
+callback supplies persistence; `isAutoDataUpdater` enables the framework’s
+automatic-update navigation behavior and standard “Update Now” submit button.
+It does not mean every keystroke is immediately saved.
+
+Add mode replaces the action scope with its full postback, allocates the ID
+inside the modification callback, and navigates to the parent after success.
+Create the `UiPageContent`, footer `ButtonSetup`, and shared controls inside
+that scope: controls associate their validations with the current actions,
+and `ButtonSetup` captures the current default action. Do not prebuild the
+shared form items outside the appropriate scope. Use a meaningful record name
+in edit mode and an action-oriented resource name such as “Add service order”
+in add mode so `ResourceName` also serves as the add-button label.
