@@ -42,6 +42,8 @@ steps itself does not establish subagent behavior.
 Prefer compile-safe fixtures. Throwaway test scaffolding does not require the
 normal formatting/review workflow. Tests consume provider credits.
 
+Preserve each tested fixture with its scenario/model matrix and identify subsequent edits as untested. Enforce approved paid-run limits in batch scripts, record consumed runs, and refuse accidental reruns of completed phases. Report recorded costs; zero cost telemetry does not establish free usage.
+
 ## Run and export
 
 Node 22 or newer is required; the runner uses built-in modules only.
@@ -75,8 +77,7 @@ is missing. A permission denial must not be retried through another tool.
 
 ## Evaluate results
 
-- Inspect exported tool inputs, results, permissions, and final outcomes—not only
-  the agent’s summary or the runner’s exit code.
+- Inspect exported inputs, results, permissions, and outcomes across all tool paths, including shell reads and nested calls—not only `read`/`skill` calls or the agent’s summary. Assess session completion, guidance retrieval, and answer/code correctness separately.
 - Confirm expected delegation and the child’s model/agent identity when relevant.
 - Inspect file diffs and any reported build, browser, or process results.
 - For Unicode tests, inspect code points on disk and literal characters in tool
@@ -85,6 +86,7 @@ is missing. A permission denial must not be retried through another tool.
   cleanup plugin preserves existing grants but denies new requests for cleanup.
 - Repeat behavioral scenarios at least twice before relying on a result. Do not
   rerun unrelated checks after success unless changes or unresolved concerns justify it.
+- Compare efficiency using identical scenario/model/repeat matrices; include cache reads/writes in total input tokens and exclude added scenarios from baseline comparisons.
 
 Use the running server’s log for additional diagnostics, filtering to owned
 sessions and the test window. Do not dump credentials or unrelated model payloads.
