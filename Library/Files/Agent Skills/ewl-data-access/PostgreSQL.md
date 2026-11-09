@@ -22,10 +22,10 @@
   `pg_catalog."C"` collation. This also applies to corresponding keys in companion
   modification tables. Case-insensitive string keys are not currently supported.
 - Companion modification tables use `<table>_table_ewl_modifications`, with
-  matching key columns and no unique constraint. Follow the main skill's caching
+  matching key columns and no unique constraint. Follow [table retrievals](Table%20Retrievals.md) for caching
   instructions for their use.
 - Row-versioned data caching is not currently supported for PostgreSQL. Use the
-  other caching facilities described in the main skill as appropriate.
+  other caching facilities described in [table retrievals](Table%20Retrievals.md) as appropriate.
 
 ## Custom retrieval and modification SQL
 

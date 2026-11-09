@@ -60,7 +60,7 @@ public class CreateRooms: ForwardOnlyMigration {
 ## Validation placement
 
 Prefer application validation over in-database application/business rules. Follow
-[the data-access skill’s validation-placement guidance](../ewl-data-access/SKILL.md#validation-placement)
+[the data-access skill’s validation-placement guidance](../ewl-data-access/Standard%20Modifications.md#validation-placement)
 when choosing UI or modification-class validation, including commit-time callbacks.
 
 Avoid adding database CHECK constraints, triggers, or stored procedures solely to
