@@ -165,6 +165,14 @@ Check whether that represents the intended semantics, especially for outer
 joins. Do not expand a migration into schema changes merely to retrieve a
 custom retrieval, including `SELECT *` where its null semantics are suitable.
 
+Custom-query result nullability is inferred from provider metadata for
+`selectFromClause` alone. PostgreSQL currently reports unknown nullability on
+this path, so value-type properties are generated as nullable. Across providers,
+a `postSelectFromClause` that introduces nulls (for example, through outer joins,
+grouping sets, or `UNION`) can invalidate the inferred nullability; variant
+validation does not detect this mismatch. Keep nullability-changing SQL in
+`selectFromClause`.
+
 Prefer generated query rows directly where they represent the needed data.
 Partial row extensions can add derived properties and lookup names. An existing
 record that merely copies columns and lookup labels is not a distinct contract:
