@@ -77,6 +77,27 @@ hand-written partial `Row` classes. Separate types remain appropriate for
 distinct concepts, aggregations, and external contracts. Preserve access
 checks, null/default semantics, trimming, and ordering during replacement.
 
+### Singleton-table retrievals
+
+For a singleton table, expose a `GetRow()` helper in the hand-written
+table-retrieval partial rather than making callers know its sentinel primary
+key. A singleton configuration table is normally declared in `SmallTables`:
+
+```csharp
+partial class GlobalRowTableRetrieval {
+	public static Row GetRow() => GetAllRows().Single();
+}
+```
+
+Callers use `GlobalRowTableRetrieval.GetRow()` for reads and
+`GlobalRowTableRetrieval.GetRow().ToModification()` for updates. `Single()`
+detects both missing and multiple rows; do not substitute `First()` or silently
+return a default. Retain the database’s singleton-enforcement constraint and
+seed the required row through migration logic. The helper does not replace
+those structural guarantees. Use the actual generated all-row API if the
+table is not declared small. Do not add separate caching: generated retrievals
+already participate in the normal data-access cache lifecycle.
+
 ### Lookup and dictionary naming
 
 Name lookup and dictionary variables and fields for their values followed by
