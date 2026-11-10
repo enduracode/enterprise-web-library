@@ -17,7 +17,11 @@
 - Assign IDs explicitly, normally using the generated `MainSequence.GetNextValue()`
   API (prefixed by the secondary database name when applicable). PostgreSQL
   identity/serial generation is not currently supported by EWL DAL generation.
-- Follow the main skill's non-nullable string-column rule.
+- Ordinary string columns must be non-nullable. PostgreSQL `json` and `jsonb`
+  columns are an exception: generated APIs expose them as C# `string`, with
+  SQL NULL represented by `""` for nullable columns. Writing `""` to a nullable
+  JSON column sends SQL NULL; `"null"` remains JSON literal null, and `"\"\""`
+  remains a JSON empty string. Non-nullable JSON columns reject `""`.
 - String keys must be `varchar` or `text` with explicit built-in
   `pg_catalog."C"` collation. This also applies to corresponding keys in companion
   modification tables. Case-insensitive string keys are not currently supported.
