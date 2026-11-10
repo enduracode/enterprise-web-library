@@ -69,8 +69,13 @@ class Column {
 		var isKey = includeKeyInfo is true ? (bool)schemaTableRow[ "IsKey" ] : (bool?)null;
 
 		validationMethods.Add( () => {
-			if( validateIfString && !( databaseInfo is OracleInfo ) && valueContainer.DataType == typeof( string ) &&
-			    ( !( databaseInfo is MySqlInfo ) || dbTypeString != "JSON" ) && valueContainer.AllowsNull )
+			if( validateIfString && valueContainer.DataType == typeof( string ) && valueContainer.AllowsNull && databaseInfo switch
+				   {
+					   PostgresInfo => !new[] { "Json", "Jsonb" }.Contains( dbTypeString, StringComparer.Ordinal ),
+					   MySqlInfo => !string.Equals( dbTypeString, "JSON", StringComparison.Ordinal ),
+					   OracleInfo => false,
+					   _ => true
+				   } )
 				throw new UserCorrectableException( "String column {0} allows null, which is not allowed.".FormatWith( valueContainer.Name ) );
 
 			if( isIdentity && databaseInfo is PostgresInfo )

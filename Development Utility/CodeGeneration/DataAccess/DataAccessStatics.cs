@@ -85,9 +85,9 @@ static class DataAccessStatics {
 
 	internal static void WriteAddParamBlock( TextWriter writer, string commandVariable, IEnumerable<ValueContainer> parameters, Database database ) {
 		foreach( var param in parameters )
+			// The block prevents pattern variables in parameter value expressions from colliding.
 			writer.WriteLine(
-				commandVariable + ".Parameters.Add( new DbCommandParameter( \"" + param.Name + "\", " + param.GetParameterValueExpression( param.Name ) +
-				" ).GetAdoDotNetParameter( " + GetConnectionExpression( database ) + ".DatabaseInfo ) );" );
+				$$"""{ {{commandVariable}}.Parameters.Add( new DbCommandParameter( "{{param.Name}}", {{param.GetParameterValueExpression( param.Name )}} ).GetAdoDotNetParameter( {{GetConnectionExpression( database )}}.DatabaseInfo ) ); }""" );
 	}
 
 	internal static string GetTableConditionInterfaceName( DatabaseConnection cn, Database database, DatabaseTable table ) =>

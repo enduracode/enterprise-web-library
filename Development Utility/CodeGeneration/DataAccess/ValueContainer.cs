@@ -93,6 +93,7 @@ class ValueContainer {
 			              ? null
 			              : databaseInfo switch
 				              {
+					              PostgresInfo => !new[] { "Json", "Jsonb" }.Contains( dbTypeString, StringComparer.Ordinal ),
 					              MySqlInfo => !string.Equals( dbTypeString, "JSON", StringComparison.Ordinal ),
 					              OracleInfo => allowsNull || new[] { "Clob", "NClob" }.Contains( dbTypeString, StringComparer.Ordinal ),
 					              _ => true
