@@ -163,6 +163,10 @@ require a coordinated server restart; an absolute executable path can bridge set
 - Install Node.js LTS when required by agent testing or integrations. Prefer an
   official Windows distribution under the dedicated account, verify its checksum,
   and verify `node --version`. Ask the human if machine-wide elevation is needed.
+- Ensure Terraform is available at `C:\Program Files\Terraform\terraform.exe` and
+  add its directory to the dedicated account’s user PATH using Section 2’s
+  safeguards. After server restart, verify command resolution and version against
+  the repository’s constraint.
 - Ask which source-control commit identity to use; never invent it. Configure Git
   and/or Mercurial authentication and identity independently for this account.
   For Git, set the confirmed `user.name` and `user.email` in the dedicated account’s
