@@ -63,6 +63,8 @@ dotnet ewl sync
 
 Restore tools only when needed. Use the system's installed DU for normal development. To consume changes made in the EWL source repository, first update to a DU package containing them, or use the local DU/local-package workflow for development. An existing packaged DU does not automatically consume another checkout's edits.
 
+Update .NET tool versions using `dotnet tool update <package> --version <version>`, not direct manifest edits. Preserve .NET's native manifest formatting.
+
 ## Source Ownership and Tools
 
 - Preserve existing work. If a `.hg` directory is present, load `ewl-mercurial` before version-control commands and use Mercurial. Otherwise determine the actual VCS rather than assuming Git.

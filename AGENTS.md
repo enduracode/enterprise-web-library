@@ -37,6 +37,12 @@ Solution file: `Enterprise Web Library.slnx`
 
 ---
 
+## Work on Client Systems
+
+When operating on a client EWL system, read its applicable `AGENTS.md` files and this checkout's `Library\Files\Agent Rules.md` before making changes. Use the latter as the current shared rules instead of the client's potentially outdated generated copy. Preserve the session's selected development mode and relay relevant rules to delegated agents.
+
+---
+
 ## Build Commands
 
 ```shell
