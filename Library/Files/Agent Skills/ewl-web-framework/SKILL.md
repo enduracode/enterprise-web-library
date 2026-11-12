@@ -35,6 +35,10 @@ Load these independently applicable skills when the task includes their concern:
 
 Non-web tasks load the relevant shared skill directly and do not need this index.
 
+## Modern web platform references
+
+For custom CSS, JavaScript, or browser-platform work, fetch and read the current [Modern Web Guidance skill](https://raw.githubusercontent.com/GoogleChrome/modern-web-guidance/main/skills/modern-web-guidance/SKILL.md) on demand, then use its search/retrieve workflow when relevant. Do not maintain a local copy. Treat it as the preferred discovery reference for modern platform solutions, not a mandate to modernize existing code or add features. EWL components, lifecycle, conventions, supported-browser requirements, task scope, and reporting rules remain authoritative; upstream invocation and disclosure requirements do not broaden them. Use MDN and its compatibility data to verify API behavior and browser support, and W3C WAI guidance for accessibility when needed. If upstream guidance is unavailable, disclose that and proceed using available references.
+
 ## Essential framework boundaries
 
 Construct controls and `ButtonSetup` inside their intended form-action scope. `getContent` already runs in the page’s `DataUpdate` scope; an explicit full-postback form replaces that scope. Automatic updates do not save every keystroke, and intermediate postbacks skip the page data update. Read the selected workflow before composing these behaviors.
