@@ -2,6 +2,7 @@
 using System.Data.Common;
 using System.Runtime.Loader;
 using System.Threading;
+using System.Threading.Tasks;
 using EnterpriseWebLibrary.Configuration;
 using EnterpriseWebLibrary.DataAccess;
 using EnterpriseWebLibrary.DatabaseSpecification.Databases;
@@ -94,12 +95,18 @@ public sealed class PostgresProvider: ExternalPostgresProvider {
 			source.Dispose();
 	}
 
-	string ExternalPostgresProvider.GetConnectionString( string host, ushort? port, string database, bool supportsConnectionPooling, int timeout ) {
+	string ExternalPostgresProvider.GetConnectionString(
+		string host, ushort? port, string username, string database, bool supportsConnectionPooling, int timeout ) {
 		var builder = new NpgsqlConnectionStringBuilder();
 
 		builder.Host = host.Length > 0 ? host : "localhost";
 		if( port.HasValue )
 			builder.Port = port.Value;
+		if( username.Length > 0 ) {
+			builder.Username = username;
+			builder.GssEncryptionMode = GssEncryptionMode.Disable;
+			builder.SslMode = SslMode.VerifyFull;
+		}
 		builder.Database = database;
 		builder.Pooling = supportsConnectionPooling;
 		builder.Timeout = timeout;
@@ -111,7 +118,9 @@ public sealed class PostgresProvider: ExternalPostgresProvider {
 		return builder.ConnectionString;
 	}
 
-	DbConnection ExternalPostgresProvider.CreateConnection( string connectionString ) => getDataSource( connectionString ).CreateConnection();
+	DbConnection ExternalPostgresProvider.CreateConnection(
+		string connectionString, ( Func<string> sync, Func<CancellationToken, ValueTask<string>> async )? passwordGetters ) =>
+		getDataSource( connectionString, passwordGetters ).CreateConnection();
 
 	DbCommand ExternalPostgresProvider.CreateCommand() => new NpgsqlCommand();
 
@@ -184,18 +193,23 @@ public sealed class PostgresProvider: ExternalPostgresProvider {
 	bool ExternalPostgresProvider.RollbackExceptionIsLostTransaction( Exception exception ) =>
 		exception is PostgresException { SqlState: PostgresErrorCodes.NoActiveSqlTransaction or PostgresErrorCodes.InvalidSavepointSpecification };
 
-	void ExternalPostgresProvider.RegisterDependencyInjectionServicesForMigration( IMigrationRunnerBuilder builder ) {
+	void ExternalPostgresProvider.RegisterDependencyInjectionServicesForMigration(
+		IMigrationRunnerBuilder builder, ( Func<string> sync, Func<CancellationToken, ValueTask<string>> async )? passwordGetters ) {
 		builder.AddPostgres();
 		builder.Services.AddScoped<Postgres15_0Processor>( services => ActivatorUtilities.CreateInstance<Processor>(
 			services,
-			getDataSource( services.GetRequiredService<IConnectionStringAccessor>().ConnectionString ) ) );
+			getDataSource( services.GetRequiredService<IConnectionStringAccessor>().ConnectionString, passwordGetters ) ) );
 		builder.Services.AddScoped<PostgresQuoter, Quoter>();
 	}
 
-	private NpgsqlDataSource getDataSource( string connectionString ) {
+	private NpgsqlDataSource getDataSource( string connectionString, ( Func<string> sync, Func<CancellationToken, ValueTask<string>> async )? passwordGetters ) {
 		lock( dataSourceCreationLock ) {
-			if( !dataSources.TryGetValue( connectionString, out var source ) )
-				dataSources.Add( connectionString, source = new NpgsqlDataSourceBuilder( connectionString ).UseNodaTime().Build() );
+			if( !dataSources.TryGetValue( connectionString, out var source ) ) {
+				var builder = new NpgsqlDataSourceBuilder( connectionString ).UseNodaTime();
+				if( passwordGetters is not null )
+					builder.UsePasswordProvider( _ => passwordGetters.Value.sync(), ( _, cancellationToken ) => passwordGetters.Value.async( cancellationToken ) );
+				dataSources.Add( connectionString, source = builder.Build() );
+			}
 			return source;
 		}
 	}

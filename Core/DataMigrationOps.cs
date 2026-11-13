@@ -103,18 +103,19 @@ public static class DataMigrationOps {
 
 		var appAssembly = Assembly.GetCallingAssembly();
 		using var serviceProvider = new ServiceCollection().AddFluentMigratorCore()
-			.ConfigureRunner( builder => builder.addDatabaseServices( ConfigurationStatics.InstallationConfiguration.PrimaryDatabaseInfo! )
-				.WithGlobalConnectionString(
-					ConfigurationStatics.InstallationConfiguration.PrimaryDatabaseInfo!.GetConnectionString(
-						60,
-						identityOverride: Environment.GetEnvironmentVariable( $"{EwlStatics.EwlInitialism.EnglishToPascal()}DataMigratorManagedIdentityName" ) is {} name
-							                  ? new DatabaseClientIdentity(
-								                  name,
-								                  Environment.GetEnvironmentVariable( $"{EwlStatics.EwlInitialism.EnglishToPascal()}DataMigratorManagedIdentityClientId" )! )
-							                  : null ) )
-				.WithGlobalCommandTimeout( commandTimeout.ToTimeSpan() )
-				.ScanIn( appAssembly )
-				.For.Migrations() )
+			.ConfigureRunner( builder => {
+				var identityOverride = Environment.GetEnvironmentVariable( $"{EwlStatics.EwlInitialism.EnglishToPascal()}DataMigratorManagedIdentityName" ) is {} name
+					                       ? new DatabaseClientIdentity(
+						                       name,
+						                       Environment.GetEnvironmentVariable( $"{EwlStatics.EwlInitialism.EnglishToPascal()}DataMigratorManagedIdentityClientId" )! )
+					                       : null;
+				builder.addDatabaseServices( ConfigurationStatics.InstallationConfiguration.PrimaryDatabaseInfo!, identityOverride )
+					.WithGlobalConnectionString(
+						ConfigurationStatics.InstallationConfiguration.PrimaryDatabaseInfo!.GetConnectionString( 60, identityOverride: identityOverride ) )
+					.WithGlobalCommandTimeout( commandTimeout.ToTimeSpan() )
+					.ScanIn( appAssembly )
+					.For.Migrations();
+			} )
 			.AddScoped<IConventionSet>( _ => new ConventionSet( ConfigurationStatics.InstallationConfiguration.PrimaryDatabaseInfo is PostgresInfo or OracleInfo ) )
 			.AddScoped( typeof( IVersionTableMetaData ), typeof( TableConfiguration ) )
 			.AddLogging( builder => builder.AddFluentMigratorConsole() )
@@ -137,8 +138,9 @@ public static class DataMigrationOps {
 		return 0;
 	}
 
-	private static IMigrationRunnerBuilder addDatabaseServices( this IMigrationRunnerBuilder builder, DatabaseInfo databaseInfo ) {
-		databaseInfo.RegisterDependencyInjectionServicesForMigration( builder );
+	private static IMigrationRunnerBuilder addDatabaseServices(
+		this IMigrationRunnerBuilder builder, DatabaseInfo databaseInfo, DatabaseClientIdentity? identityOverride ) {
+		databaseInfo.RegisterDependencyInjectionServicesForMigration( builder, identityOverride );
 		return builder;
 	}
 

@@ -65,5 +65,5 @@ public interface DatabaseInfo {
 	/// <summary>
 	/// Registers the dependency-injection services needed by the database for data migration.
 	/// </summary>
-	void RegisterDependencyInjectionServicesForMigration( IMigrationRunnerBuilder builder );
+	void RegisterDependencyInjectionServicesForMigration( IMigrationRunnerBuilder builder, DatabaseClientIdentity? identityOverride );
 }

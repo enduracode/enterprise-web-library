@@ -1,4 +1,6 @@
 ﻿using System.Data.Common;
+using System.Threading;
+using System.Threading.Tasks;
 using EnterpriseWebLibrary.DataAccess;
 using EnterpriseWebLibrary.InstallationSupportUtility.DatabaseAbstraction;
 using FluentMigrator.Runner;
@@ -13,9 +15,9 @@ public interface ExternalPostgresProvider {
 
 	void CleanUpStatics();
 
-	string GetConnectionString( string host, ushort? port, string database, bool supportsConnectionPooling, int timeout );
+	string GetConnectionString( string host, ushort? port, string username, string database, bool supportsConnectionPooling, int timeout );
 
-	DbConnection CreateConnection( string connectionString );
+	DbConnection CreateConnection( string connectionString, ( Func<string> sync, Func<CancellationToken, ValueTask<string>> async )? passwordGetters );
 
 	DbCommand CreateCommand();
 
@@ -33,5 +35,6 @@ public interface ExternalPostgresProvider {
 
 	bool RollbackExceptionIsLostTransaction( Exception exception );
 
-	void RegisterDependencyInjectionServicesForMigration( IMigrationRunnerBuilder builder );
+	void RegisterDependencyInjectionServicesForMigration(
+		IMigrationRunnerBuilder builder, ( Func<string> sync, Func<CancellationToken, ValueTask<string>> async )? passwordGetters );
 }

@@ -1,5 +1,9 @@
 ﻿using System.Data.Common;
 using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
+using Azure.Core;
+using Azure.Identity;
 using EnterpriseWebLibrary.DataAccess;
 using EnterpriseWebLibrary.ExternalFunctionality;
 using EnterpriseWebLibrary.InstallationSupportUtility.DatabaseAbstraction;
@@ -13,11 +17,15 @@ namespace EnterpriseWebLibrary.DatabaseSpecification.Databases;
 /// Contains information about a PostgreSQL database.
 /// </summary>
 public class PostgresInfo: DatabaseInfo {
+	private const int maxIdentifierBytes = 63;
 	private static Lazy<ExternalPostgresProvider>? provider;
 
 	internal static void Init( Func<ExternalPostgresProvider> providerGetter ) {
 		provider = new Lazy<ExternalPostgresProvider>( providerGetter );
 	}
+
+	internal static string GetValidRoleName( string name ) =>
+		Encoding.UTF8.GetByteCount( name ) > maxIdentifierBytes ? throw new Exception( $"The role name must not exceed {maxIdentifierBytes} UTF-8 bytes." ) : name;
 
 	/// <summary>
 	/// Returns the owner role name for the specified database. This role is necessary so that both the data migrator and ISU can share ownership of database
@@ -25,7 +33,7 @@ public class PostgresInfo: DatabaseInfo {
 	/// </summary>
 	internal static string GetOwnerRoleName( string database ) {
 		const string suffix = "_owner";
-		var maxBytes = 63 - Encoding.UTF8.GetByteCount( suffix );
+		var maxBytes = maxIdentifierBytes - Encoding.UTF8.GetByteCount( suffix );
 		if( Encoding.UTF8.GetByteCount( database ) > maxBytes )
 			throw new Exception( $"The database name must not exceed {maxBytes} UTF-8 bytes." );
 		return database + suffix;
@@ -62,10 +70,30 @@ public class PostgresInfo: DatabaseInfo {
 	// Postgres doesn’t have a query cache.
 	string DatabaseInfo.QueryCacheHint => "";
 
-	string DatabaseInfo.GetConnectionString( int timeout, DatabaseClientIdentity? identityOverride ) =>
-		provider!.Value.GetConnectionString( Host, Port, Database, supportsConnectionPooling, timeout );
+	/// <summary>
+	/// Gets the username, or the empty string if not a managed identity.
+	/// </summary>
+	public string GetUser() =>
+		Environment.GetEnvironmentVariable( $"{EwlStatics.EwlInitialism.EnglishToPascal()}EntraAdminGroupName" ) is {} admin
+			? GetValidRoleName( admin )
+			: Environment.GetEnvironmentVariable( "WEBSITE_SITE_NAME" ) is {} appServiceName /* Azure App Service */
+				? GetValidRoleName( appServiceName )
+				: Environment.GetEnvironmentVariable( "CONTAINER_APP_JOB_NAME" ) is {} containerAppJobName /* Azure Container Apps job */
+					? GetValidRoleName( containerAppJobName )
+					: "";
 
-	DbConnection DatabaseInfo.CreateConnection( string connectionString ) => provider!.Value.CreateConnection( connectionString );
+	internal string GetPassword() => getManagedIdentityToken( new ManagedIdentityCredential( ManagedIdentityId.SystemAssigned ) );
+
+	string DatabaseInfo.GetConnectionString( int timeout, DatabaseClientIdentity? identityOverride ) =>
+		provider!.Value.GetConnectionString(
+			Host,
+			Port,
+			identityOverride is null ? GetUser() : GetValidRoleName( identityOverride.Name ),
+			Database,
+			supportsConnectionPooling,
+			timeout );
+
+	DbConnection DatabaseInfo.CreateConnection( string connectionString ) => provider!.Value.CreateConnection( connectionString, getPasswordGetters( null ) );
 
 	DbCommand DatabaseInfo.CreateCommand() => new ProfiledDbCommand( provider!.Value.CreateCommand(), null, MiniProfiler.Current );
 
@@ -78,6 +106,19 @@ public class PostgresInfo: DatabaseInfo {
 	public IReadOnlyCollection<InferredParameter> InferStatementParameterTypes( DatabaseConnection connection, string statement ) =>
 		provider!.Value.InferStatementParameterTypes( connection, statement );
 
-	void DatabaseInfo.RegisterDependencyInjectionServicesForMigration( IMigrationRunnerBuilder builder ) =>
-		provider!.Value.RegisterDependencyInjectionServicesForMigration( builder );
+	void DatabaseInfo.RegisterDependencyInjectionServicesForMigration( IMigrationRunnerBuilder builder, DatabaseClientIdentity? identityOverride ) =>
+		provider!.Value.RegisterDependencyInjectionServicesForMigration( builder, getPasswordGetters( identityOverride ) );
+
+	private ( Func<string> sync, Func<CancellationToken, ValueTask<string>> async )? getPasswordGetters( DatabaseClientIdentity? identityOverride ) {
+		var credential = identityOverride is not null ? new ManagedIdentityCredential( ManagedIdentityId.FromUserAssignedClientId( identityOverride.ClientId ) ) :
+		                 GetUser().Length > 0 ? new ManagedIdentityCredential( ManagedIdentityId.SystemAssigned ) : null;
+		return credential is null
+			       ? null
+			       : ( () => getManagedIdentityToken( credential ),
+				         async cancellationToken => ( await credential.GetTokenAsync( getTokenRequestContext(), cancellationToken ) ).Token );
+	}
+
+	private string getManagedIdentityToken( ManagedIdentityCredential credential ) => credential.GetToken( getTokenRequestContext() ).Token;
+
+	private TokenRequestContext getTokenRequestContext() => new( [ "https://ossrdbms-aad.database.windows.net/.default" ] );
 }
