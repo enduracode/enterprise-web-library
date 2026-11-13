@@ -119,7 +119,7 @@ public class MySqlInfo: DatabaseInfo {
 	string DatabaseInfo.GetDbTypeString( object databaseSpecificType ) =>
 		Enum.GetName( factory!.Value.GetType().Assembly.GetType( "MySqlConnector.MySqlDbType" )!, databaseSpecificType )!;
 
-	void DatabaseInfo.RegisterDependencyInjectionServicesForMigration( IMigrationRunnerBuilder builder ) {
+	void DatabaseInfo.RegisterDependencyInjectionServicesForMigration( IMigrationRunnerBuilder builder, DatabaseClientIdentity? identityOverride ) {
 		provider!.Value.RegisterDependencyInjectionServicesForMigration( builder );
 	}
 }

@@ -92,7 +92,7 @@ public class OracleInfo: DatabaseInfo {
 
 	string DatabaseInfo.GetDbTypeString( object databaseSpecificType ) => provider!.Value.GetDbTypeString( databaseSpecificType );
 
-	void DatabaseInfo.RegisterDependencyInjectionServicesForMigration( IMigrationRunnerBuilder builder ) {
+	void DatabaseInfo.RegisterDependencyInjectionServicesForMigration( IMigrationRunnerBuilder builder, DatabaseClientIdentity? identityOverride ) {
 		provider!.Value.RegisterDependencyInjectionServicesForMigration( builder );
 	}
 }

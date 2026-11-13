@@ -40,5 +40,5 @@ public class FolderDatabaseInfo: DatabaseInfo {
 
 	string DatabaseInfo.GetDbTypeString( object databaseSpecificType ) => throw new NotSupportedException();
 
-	void DatabaseInfo.RegisterDependencyInjectionServicesForMigration( IMigrationRunnerBuilder builder ) {}
+	void DatabaseInfo.RegisterDependencyInjectionServicesForMigration( IMigrationRunnerBuilder builder, DatabaseClientIdentity? identityOverride ) {}
 }

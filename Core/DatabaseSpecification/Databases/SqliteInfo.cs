@@ -57,7 +57,7 @@ public class SqliteInfo: DatabaseInfo {
 		throw new NotImplementedException();
 	}
 
-	void DatabaseInfo.RegisterDependencyInjectionServicesForMigration( IMigrationRunnerBuilder builder ) {
+	void DatabaseInfo.RegisterDependencyInjectionServicesForMigration( IMigrationRunnerBuilder builder, DatabaseClientIdentity? identityOverride ) {
 		provider.Value.RegisterDependencyInjectionServicesForMigration( builder );
 	}
 }

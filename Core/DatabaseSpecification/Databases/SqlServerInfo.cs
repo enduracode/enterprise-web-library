@@ -143,7 +143,7 @@ public class SqlServerInfo: DatabaseInfo {
 
 	string DatabaseInfo.GetDbTypeString( object databaseSpecificType ) => ( (SqlDbType)databaseSpecificType ).ToString();
 
-	void DatabaseInfo.RegisterDependencyInjectionServicesForMigration( IMigrationRunnerBuilder builder ) {
+	void DatabaseInfo.RegisterDependencyInjectionServicesForMigration( IMigrationRunnerBuilder builder, DatabaseClientIdentity? identityOverride ) {
 		builder.AddSqlServer2016();
 		builder.Services.AddScoped<SqlServer2016Processor, Processor>();
 		builder.Services.AddScoped<SqlServer2008Quoter, Quoter>();
