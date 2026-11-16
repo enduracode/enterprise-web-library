@@ -1,4 +1,7 @@
 ﻿using System.Data;
+using Azure.Identity;
+using Azure.Storage.Blobs;
+using Azure.Storage.Blobs.Specialized;
 using EnterpriseWebLibrary.DataAccess;
 using EnterpriseWebLibrary.DataAccess.CommandWriting.Commands;
 using EnterpriseWebLibrary.DatabaseSpecification;
@@ -22,18 +25,24 @@ public class Postgres: Database {
 	void Database.UpdateLineMarker( int value ) => throw new NotSupportedException();
 
 	void Database.ExportToFile( ExportFile file ) {
-		if( file.IsAzureBlob )
-			throw new NotSupportedException();
-		file.TryGetFilePath( out var path );
 		executeMethodWithDbExceptionHandling( () => {
 			try {
-				TewlContrib.ProcessTools.RunProgram(
-					getPostgresProgram( "pg_dump" ),
-					getConnectionArguments() + $"""
-					                             --file="{path}" --format=custom
-					                            """,
-					null,
-					null );
+				if( file.IsAzureBlob ) {
+					file.TryGetAzureBlob( out var containerUrl, out var blobName );
+					var blobClient = new BlockBlobClient( new Uri( $"{containerUrl}/{blobName}" ), new ManagedIdentityCredential( ManagedIdentityId.SystemAssigned ) );
+					using var stream = blobClient.OpenWrite( true );
+					runPostgresProgramInAzure( "pg_dump", "--format=custom", null, stream );
+				}
+				else {
+					file.TryGetFilePath( out var path );
+					TewlContrib.ProcessTools.RunProgram(
+						getPostgresProgram( "pg_dump" ),
+						getConnectionArguments() + $"""
+						                             --file="{path}" --format=custom
+						                            """,
+						null,
+						null );
+				}
 			}
 			catch( Exception e ) {
 				throw DataAccessMethods.CreateDbConnectionException( info, "exporting (to file)", e );
@@ -43,9 +52,6 @@ public class Postgres: Database {
 
 	void Database.DeleteAndReCreateFromFile(
 		ExportFile file, IReadOnlyCollection<string> dataMigrationUsers, IReadOnlyCollection<string> dataModificationUsers ) {
-		if( file.IsAzureBlob )
-			throw new NotSupportedException();
-
 		var ownerRole = PostgresInfo.GetOwnerRoleName( info.Database );
 		executeDbMethodWithSpecifiedDatabaseInfo(
 			new PostgresInfo( ( (DatabaseInfo)info ).SecondaryDatabaseName, info.Host, info.Port, "postgres", false ),
@@ -58,13 +64,19 @@ public class Postgres: Database {
 							roles.Add( reader.GetString( 0 ) );
 					} );
 
-				foreach( var role in dataMigrationUsers.Concat( dataModificationUsers ).Select( getWindowsRoleName ) )
+				foreach( var role in dataMigrationUsers.Concat( dataModificationUsers ).Select( getUserRoleName ) )
 					if( roles.Add( role ) )
-						executeCommand( connection, $"CREATE ROLE {getDelimitedIdentifier( role )} LOGIN" );
+						if( file.IsAzureBlob )
+							executeCommand( connection, $"SELECT pg_catalog.pgaadauth_create_principal( '{escapeString( role )}', false, false )" );
+						else
+							executeCommand( connection, $"CREATE ROLE {getDelimitedIdentifier( role )} LOGIN" );
 
-				if( roles.Add( ownerRole ) )
+				if( roles.Add( ownerRole ) ) {
 					executeCommand( connection, $"CREATE ROLE {getDelimitedIdentifier( ownerRole )} NOLOGIN" );
-				foreach( var role in dataMigrationUsers.Select( getWindowsRoleName ) )
+					if( file.IsAzureBlob )
+						executeCommand( connection, $"GRANT {getDelimitedIdentifier( ownerRole )} TO CURRENT_USER" );
+				}
+				foreach( var role in dataMigrationUsers.Select( getUserRoleName ) )
 					executeCommand( connection, $"GRANT {getDelimitedIdentifier( ownerRole )} TO {getDelimitedIdentifier( role )}" );
 
 				executeCommand( connection, $"DROP DATABASE IF EXISTS {getDelimitedIdentifier( info.Database )} WITH ( FORCE )" );
@@ -73,14 +85,39 @@ public class Postgres: Database {
 					$"CREATE DATABASE {getDelimitedIdentifier( info.Database )} OWNER {getDelimitedIdentifier( ownerRole )} TEMPLATE template0 ENCODING 'UTF8' LC_COLLATE 'C' LC_CTYPE 'C'" );
 			} );
 
-		if( file.TryGetFilePath( out var filePath ) )
+		ExecuteDbMethod( connection => {
+			executeCommand( connection, $"REVOKE ALL ON DATABASE {getDelimitedIdentifier( info.Database )} FROM PUBLIC" );
+			executeCommand( connection, "REVOKE ALL ON SCHEMA public FROM PUBLIC" );
+
+			if( file.IsAzureBlob )
+				executeCommand( connection, "ALTER SCHEMA public OWNER TO pg_database_owner" );
+		} );
+
+		var restoreArguments = $"--exit-on-error --no-owner --no-privileges --role=\"{ownerRole}\"";
+		if( file.IsAzureBlob ) {
+			if( file.TryGetAzureBlob( out var containerUrl, out var blobName ) ) {
+				var blobClient = new BlobClient( new Uri( $"{containerUrl}/{blobName}" ), new ManagedIdentityCredential( ManagedIdentityId.SystemAssigned ) );
+				using var stream = blobClient.OpenRead();
+				executeMethodWithDbExceptionHandling( () => {
+					try {
+						runPostgresProgramInAzure( "pg_restore", restoreArguments, stream, null );
+					}
+					catch( Exception e ) {
+						throw DataAccessMethods.CreateDbConnectionException( info, "re-creating (from file)", e );
+					}
+				} );
+			}
+			else
+				ExecuteDbMethod( initDatabase );
+		}
+		else if( file.TryGetFilePath( out var filePath ) )
 			executeMethodWithDbExceptionHandling( () => {
 				try {
 					TewlContrib.ProcessTools.RunProgram(
 						getPostgresProgram( "pg_restore" ),
-						getConnectionArguments() + $"""
-						                             --exit-on-error --no-owner --no-privileges --role="{ownerRole}" "{filePath}"
-						                            """,
+						$"""
+						 {getConnectionArguments()} {restoreArguments} "{filePath}"
+						 """,
 						null,
 						null );
 				}
@@ -89,10 +126,7 @@ public class Postgres: Database {
 				}
 			} );
 		else
-			ExecuteDbMethod( connection => {
-				executeCommand( connection, $"SET ROLE {getDelimitedIdentifier( ownerRole )}" );
-				executeCommand( connection, "CREATE SEQUENCE main_sequence AS integer" );
-			} );
+			ExecuteDbMethod( initDatabase );
 
 		ExecuteDbMethod( connection => {
 			var schemas = new List<string>();
@@ -103,7 +137,7 @@ public class Postgres: Database {
 						schemas.Add( reader.GetString( 0 ) );
 				} );
 
-			foreach( var role in dataModificationUsers.Select( getWindowsRoleName ) ) {
+			foreach( var role in dataModificationUsers.Select( getUserRoleName ) ) {
 				executeCommand( connection, $"GRANT CONNECT ON DATABASE {getDelimitedIdentifier( info.Database )} TO {getDelimitedIdentifier( role )}" );
 				foreach( var schema in schemas ) {
 					executeCommand( connection, $"GRANT USAGE ON SCHEMA {getDelimitedIdentifier( schema )} TO {getDelimitedIdentifier( role )}" );
@@ -127,10 +161,25 @@ public class Postgres: Database {
 		} );
 		return;
 
-		static string getWindowsRoleName( string user ) => user[ ( user.LastIndexOf( '\\' ) + 1 ).. ];
+		static string escapeString( string value ) => value.Replace( "'", "''", StringComparison.Ordinal );
+
+		void initDatabase( DatabaseConnection connection ) {
+			executeCommand( connection, $"SET ROLE {getDelimitedIdentifier( ownerRole )}" );
+			executeCommand( connection, "CREATE SEQUENCE main_sequence AS integer" );
+		}
+
+		string getUserRoleName( string user ) => PostgresInfo.GetValidRoleName( file.IsAzureBlob ? user : user[ ( user.LastIndexOf( '\\' ) + 1 ).. ] );
 	}
 
 	private string getDelimitedIdentifier( string identifier ) => ( (DatabaseInfo)info ).GetDelimitedIdentifier( identifier );
+
+	private void runPostgresProgramInAzure( string program, string arguments, Stream? input, Stream? output ) =>
+		TewlContrib.ProcessTools.RunProgram(
+			getPostgresProgram( program ),
+			$"""{getConnectionArguments()} --username="{info.GetUser()}" {arguments}""",
+			input,
+			output,
+			new OrderedDictionary<string, string> { { "PGPASSWORD", info.GetPassword() }, { "PGSSLMODE", "verify-full" }, { "PGSSLROOTCERT", "system" } } );
 
 	private string getPostgresProgram( string name ) =>
 		OperatingSystem.IsWindows()
