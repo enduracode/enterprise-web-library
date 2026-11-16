@@ -1,4 +1,5 @@
-﻿using System.Collections.Immutable;
+﻿using System.Buffers;
+using System.Collections.Immutable;
 using System.Diagnostics;
 using System.Threading.Tasks;
 
@@ -35,7 +36,7 @@ public static class ProcessTools {
 
 					Task? inputCopy = null;
 					if( input is not null )
-						inputCopy = input.CopyToAsync( p.StandardInput.BaseStream );
+						inputCopy = copyInput();
 
 					var pendingTasks = new List<Task> { outputCopy, errorRead };
 					if( inputCopy is not null )
@@ -57,6 +58,24 @@ public static class ProcessTools {
 
 					// This task is already complete, from the WhenAny loop above.
 					return await errorRead;
+
+					async Task copyInput() {
+						var buffer = ArrayPool<byte>.Shared.Rent( 81920 ); // matched CopyToAsync in .NET 10
+						try {
+							int bytesRead;
+							while( ( bytesRead = await input.ReadAsync( buffer.AsMemory() ) ) != 0 )
+								try {
+									await p.StandardInput.BaseStream.WriteAsync( buffer.AsMemory( 0, bytesRead ) );
+								}
+								// These exceptions are likely caused by the process exiting without consuming all input, so let the exit code determine success.
+								catch( IOException ) {
+									return;
+								}
+						}
+						finally {
+							ArrayPool<byte>.Shared.Return( buffer );
+						}
+					}
 				} )
 				.Result;
 		}
