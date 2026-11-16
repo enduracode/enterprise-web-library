@@ -117,6 +117,13 @@ transaction wrappers in older workers are legacy examples. See
 `ewl-data-access`, “Automatic transactions in services and console apps”, for
 commit boundaries, narrow modification scopes, and deferred email delivery.
 
+Normally process one worker item per automatic transaction scope: select the next
+eligible item inside the scope, process it, and persist its result with
+modifications enabled narrowly. Commit before selecting the next item. See
+[Process bulk work in independently committed transactions](../ewl-data-access/Transactions%20and%20Caching.md#process-bulk-work-in-independently-committed-transactions)
+for the selection criteria and required concurrency reasoning. Generated
+initialization does not supply this per-item transaction boundary for `ewlMain`.
+
 ## Generated starter method
 
 The DU also generates a `ServerSideConsoleAppStatics` class in the Library's

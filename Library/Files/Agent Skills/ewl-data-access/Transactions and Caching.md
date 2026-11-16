@@ -95,6 +95,37 @@ do not replace separately committed per-item work with one large scope around
 an entire service tick: modification scopes inside it do not independently
 commit the outer transaction.
 
+### Process bulk work in independently committed transactions
+
+Background-service ticks and server-side console entry points do not automatically
+receive a transaction scope. Normally process bulk work one item at a time, using
+a separate automatic transaction scope for each item.
+
+Inside each scope, retrieve the next eligible item using the operation's selection
+criteria, including ownership or group membership and pending status. If none
+exists, finish. Otherwise, perform the computation or external work using the
+retrieved inputs, enable modifications narrowly to persist the result, and commit
+before selecting the next item.
+
+Keep selection, processing, and persistence in the same transaction. Do not carry
+authoritative rows or processing inputs across transaction boundaries, or split
+the operation merely to shorten transaction duration. Rereading a row before
+saving does not establish that it still matches the inputs used to produce the
+result.
+
+Verify that the database provider's isolation and conflict behavior protects the
+inputs and eligibility conditions on which the write depends; a transaction alone
+does not prevent every concurrency anomaly. If retrying a conflict, restart the
+entire item operation with fresh selection and inputs. External effects are not
+undone by database rollback.
+
+Per-item commits preserve completed work and limit rollback and repeated
+processing to the current item. Use a whole-batch transaction only when the
+operation requires all-or-nothing batch semantics.
+
+Normal EWL web requests already have a framework-managed scope; do not add another
+wrapper.
+
 ## Recovering from failed modifications
 
 To recover from failed modifications and continue working in the same database
