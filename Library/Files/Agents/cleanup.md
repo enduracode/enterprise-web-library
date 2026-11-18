@@ -1,7 +1,7 @@
 ---
 description: Formats C#/XML with ReSharper and project/solution files with Prettier, inspects C#/XML, fixes typography, and optionally commits formatting
 mode: subagent
-model: openai/gpt-6.1-sol
+model: openai/gpt-6.2-sol
 tools:
   todowrite: false
   webfetch: false
