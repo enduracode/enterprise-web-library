@@ -124,6 +124,11 @@ modifications enabled narrowly. Commit before selecting the next item. See
 for the selection criteria and required concurrency reasoning. Generated
 initialization does not supply this per-item transaction boundary for `ewlMain`.
 
+For import or bulk-work input validation, load `tewl` and read its
+[validation reference](../tewl/references/validation.md). It covers individual
+validation results, per-row error aggregation, and contextual messages shared
+with web and Library code.
+
 ## Generated starter method
 
 The DU also generates a `ServerSideConsoleAppStatics` class in the Library's
