@@ -1,5 +1,5 @@
 ---
-name: tewl
+name: ewl-tewl
 description: Use TEWL utilities in EWL systems and other .NET code. Routes to guidance for input validation, individual validation results, error aggregation, and contextual messages in forms, imports, bulk workers, and shared Library code.
 ---
 

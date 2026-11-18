@@ -1,6 +1,6 @@
 # Forms and validation
 
-For TEWL input validation, handling individual validation results, aggregating errors, or adding context to messages, load `tewl` and read its [validation reference](../../tewl/references/validation.md). These patterns also apply outside web forms.
+For TEWL input validation, handling individual validation results, aggregating errors, or adding context to messages, load `ewl-tewl` and read its [validation reference](../../ewl-tewl/references/validation.md). These patterns also apply outside web forms.
 
 Load `ewl-data-access` for generated form controls, modification objects, and IDs. Read [member ordering](member-ordering.md) when adding, moving, or reviewing page members, including helpers. Read [pages](pages.md) when changing declarations, parameters, initialization, or routing. For automatic edits combined with explicit insertion, use the complete [add/edit workflow](add-edit.md).
 
