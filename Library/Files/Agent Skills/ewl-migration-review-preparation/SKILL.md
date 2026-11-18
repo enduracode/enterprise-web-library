@@ -5,7 +5,7 @@ description: Prepare or refresh a file-diff-based Migration Review.md and Migrat
 
 # Prepare a migration review
 
-Typically use GPT-6 Astra in the original migration session. GPT 5.6 Terra typically
+Typically use GPT-6.2 Astra in the original migration session. GPT-6.2 Sol typically
 operates the resulting package with `ewl-migration-review`. The caller selects the
 model; do not change models or spawn agents automatically. Use existing migration
 context, but verify mappings against source rather than memory or similar names.

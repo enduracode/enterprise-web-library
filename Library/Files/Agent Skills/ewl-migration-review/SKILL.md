@@ -5,7 +5,7 @@ description: Operate Migration Review.md using multi-file review items. Use to o
 
 # Interactive migration review
 
-Typically GPT 5.6 Terra operates documents prepared by GPT-6 Astra in the original
+Typically GPT-6.2 Sol operates documents prepared by GPT-6.2 Astra in the original
 migration session. The caller selects the model; do not change it or spawn agents.
 Read repository instructions and the setup in root **Migration Review.md**, beside
 the solution. Use targeted searches for item names/paths, not the whole migration
