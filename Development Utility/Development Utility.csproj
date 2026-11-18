@@ -9,9 +9,9 @@
 			Include="Microsoft.CodeAnalysis.CSharp"
 			Version="5.12.0"
 		/>
-		<PackageReference Include="NuGet.Configuration" Version="7.9.0" />
-		<PackageReference Include="System.CodeDom" Version="10.0.12" />
-		<PackageReference Include="System.Management" Version="10.0.12" />
+		<PackageReference Include="NuGet.Configuration" Version="8.0.0" />
+		<PackageReference Include="System.CodeDom" Version="11.0.0" />
+		<PackageReference Include="System.Management" Version="11.0.0" />
 		<!-- NDepend.API runtime dependency -->
 	</ItemGroup>
 
