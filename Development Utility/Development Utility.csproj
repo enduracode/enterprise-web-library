@@ -1,27 +1,29 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<OutputType>Exe</OutputType>
+		<SatelliteResourceLanguages>en-US</SatelliteResourceLanguages>
+	</PropertyGroup>
 
-  <PropertyGroup>
-    <OutputType>Exe</OutputType>
-    <SatelliteResourceLanguages>en-US</SatelliteResourceLanguages>
-  </PropertyGroup>
+	<ItemGroup>
+		<PackageReference
+			Include="Microsoft.CodeAnalysis.CSharp"
+			Version="5.12.0"
+		/>
+		<PackageReference Include="NuGet.Configuration" Version="7.9.0" />
+		<PackageReference Include="System.CodeDom" Version="10.0.12" />
+		<PackageReference Include="System.Management" Version="10.0.12" />
+		<!-- NDepend.API runtime dependency -->
+	</ItemGroup>
 
-  <ItemGroup>
-    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.12.0" />
-    <PackageReference Include="NuGet.Configuration" Version="7.9.0" />
-    <PackageReference Include="System.CodeDom" Version="10.0.12" />
-    <PackageReference Include="System.Management" Version="10.0.12" /> <!-- NDepend.API runtime dependency -->
-  </ItemGroup>
+	<ItemGroup>
+		<ProjectReference Include="..\Core\Core.csproj" />
+		<ProjectReference Include="..\Library\Library.csproj" />
+	</ItemGroup>
 
-  <ItemGroup>
-    <ProjectReference Include="..\Core\Core.csproj" />
-    <ProjectReference Include="..\Library\Library.csproj" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Reference Include="NDepend.API">
-      <HintPath>Referenced Files\NDepend.API.dll</HintPath>
-      <Private>False</Private>
-    </Reference>
-  </ItemGroup>
-
+	<ItemGroup>
+		<Reference Include="NDepend.API">
+			<HintPath>Referenced Files\NDepend.API.dll</HintPath>
+			<Private>False</Private>
+		</Reference>
+	</ItemGroup>
 </Project>

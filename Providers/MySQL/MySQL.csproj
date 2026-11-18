@@ -1,12 +1,10 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
+	<ItemGroup>
+		<PackageReference Include="FluentMigrator.Runner.MySql" Version="8.0.1" />
+		<PackageReference Include="MySqlConnector" Version="2.6.2" />
+	</ItemGroup>
 
-  <ItemGroup>
-    <PackageReference Include="FluentMigrator.Runner.MySql" Version="8.0.1" />
-    <PackageReference Include="MySqlConnector" Version="2.6.2" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <ProjectReference Include="..\..\Core\Core.csproj" />
-  </ItemGroup>
-
+	<ItemGroup>
+		<ProjectReference Include="..\..\Core\Core.csproj" />
+	</ItemGroup>
 </Project>
