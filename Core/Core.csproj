@@ -34,7 +34,7 @@
 		<PackageReference Include="Azure.Storage.Blobs" Version="12.30.1" />
 		<PackageReference Include="Dapper" Version="2.1.89" />
 		<PackageReference Include="Destructurama.JsonNet" Version="4.0.2" />
-		<PackageReference Include="Ewl.Tools" Version="35.0.0" />
+		<PackageReference Include="Ewl.Tools" Version="36.0.0" />
 		<PackageReference
 			Include="FluentMigrator.Runner.SqlServer"
 			Version="8.0.1"
