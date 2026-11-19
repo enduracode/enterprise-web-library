@@ -139,13 +139,22 @@ class UpdateDependentLogic: Operation {
 					EwlStatics.CombinePaths( legacyToolsFolderPath, "README-EWL-legacy-sdk-tools.txt" ),
 					$"EWL copies missing .NET Framework SDK tools into this directory from:{Environment.NewLine}{AppStatics.GetDotNetToolsFolderPath()}" );
 
+			var libraryProjectFilePath = EwlStatics.CombinePaths( installation.DevelopmentInstallationLogic.LibraryPath, "Library.csproj" );
+			TewlContrib.ProcessTools.RunProgram(
+				"dotnet",
+				$"""
+				 restore "{libraryProjectFilePath}"
+				 """,
+				"",
+				true );
+
 			var webConfigs = installation.ExistingInstallationLogic.RuntimeConfiguration.WebApplications
 				.Where( i => AppStatics.WebProjectIsLegacy( installation, i ) )
 				.Select( i => ( path: i.WebConfigFilePath, contents: File.ReadAllBytes( i.WebConfigFilePath ) ) )
 				.Materialize();
 			try {
 				Log.Information( "Running legacy Update-DependentLogic command." );
-				var referenceSubstrings = File.ReadAllLines( EwlStatics.CombinePaths( installation.DevelopmentInstallationLogic.LibraryPath, "Library.csproj" ) )
+				var referenceSubstrings = File.ReadAllLines( libraryProjectFilePath )
 					.Select( i => i.Trim() )
 					.First( i => i.StartsWith( """<PackageReference Include="Ewl""", StringComparison.Ordinal ) )
 					.Separate( "\"", false );
@@ -154,9 +163,7 @@ class UpdateDependentLogic: Operation {
 				Console.WriteLine(
 					TewlContrib.ProcessTools.RunProgram(
 							EwlStatics.CombinePaths(
-								ConfigurationStatics.InstallationConfiguration.InstallationType == InstallationType.Development
-									? EwlStatics.CombinePaths( Environment.GetFolderPath( Environment.SpecialFolder.UserProfile ), ".nuget/packages" )
-									: EwlStatics.CombinePaths( ConfigurationStatics.InstallationConfiguration.InstallationPath, "../../../../.." ),
+								SettingsUtility.GetGlobalPackagesFolder( Settings.LoadDefaultSettings( installation.DevelopmentInstallationLogic.LibraryPath ) ),
 								id,
 								version,
 								"Development Utility/EnterpriseWebLibrary.DevelopmentUtility" ),
@@ -195,6 +202,14 @@ class UpdateDependentLogic: Operation {
 			.Select( i => EwlStatics.CombinePaths( i, $"{Path.GetFileName( i )}.csproj" ) )
 			.SingleOrDefault();
 		if( tdlProjectFilePath is not null ) {
+			TewlContrib.ProcessTools.RunProgram(
+				"dotnet",
+				$"""
+				 restore "{tdlProjectFilePath}"
+				 """,
+				"",
+				true );
+
 			Log.Information( "Running legacy Update-DataLayer command." );
 			var referenceSubstrings = File.ReadAllLines( tdlProjectFilePath )
 				.Select( i => i.Trim() )
@@ -205,7 +220,7 @@ class UpdateDependentLogic: Operation {
 			Console.WriteLine(
 				TewlContrib.ProcessTools.RunProgram(
 						EwlStatics.CombinePaths(
-							SettingsUtility.GetGlobalPackagesFolder( Settings.LoadDefaultSettings( installation.GeneralLogic.Path ) ),
+							SettingsUtility.GetGlobalPackagesFolder( Settings.LoadDefaultSettings( Path.GetDirectoryName( tdlProjectFilePath ) ) ),
 							id,
 							version,
 							"CommandRunner/CommandRunner" ),
