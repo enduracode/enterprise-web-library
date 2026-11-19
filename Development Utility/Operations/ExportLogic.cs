@@ -427,12 +427,8 @@ class ExportLogic: Operation {
 							installation.CurrentMajorVersion,
 							!prerelease.HasValue || prerelease.Value ? installation.NextBuildNumber : null,
 							localExportDateAndTime: localExportDateAndTime ) ) );
-			var lines = from line in File.ReadAllLines( projectFilePath )
-			            let trimmedLine = line.Trim()
-			            where trimmedLine.StartsWith( "<PackageReference " )
-			            select trimmedLine;
-			foreach( var line in lines )
-				writer.WriteLine( line.Replace( "PackageReference", "dependency" ).Replace( "Include", "id" ).Replace( "Version", "version" ) );
+			foreach( var reference in XElement.Load( projectFilePath ).Descendants( "PackageReference" ) )
+				writer.WriteLine( $"""<dependency id="{reference.Attribute( "Include" )!.Value}" version="{reference.Attribute( "Version" )!.Value}" />""" );
 			writer.WriteLine( "</group>" );
 			writer.WriteLine( "</dependencies>" );
 		}
