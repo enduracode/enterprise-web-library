@@ -6,6 +6,12 @@ description: Review and update NuGet dependencies in the Enterprise Web Library 
 Follow the repository’s development workflow and load `ewl-mercurial` for commit
 conventions.
 
+For implementation requests, explicitly include local Mercurial commits in the
+proposed scope: verify each focused dependency batch, then commit it separately.
+Approval to execute a plan that includes those commits authorizes them; do not
+ask again. If the approved scope omitted commits, clarify before starting
+implementation. Inventory-only and compatibility-review requests remain read-only.
+
 ## 1. Inventory the pins
 
 - Search tracked files across the repository for maintained NuGet pins, including
@@ -75,11 +81,13 @@ and run the additional checks identified in the major-version review.
   as appropriate, and exercise affected runtime paths on disposable or
   authorized local targets. Follow the repository’s rules for generation inputs
   and running applications.
-- When authorized, commit each verified batch by exact file scope and leave
-  unrelated changes untouched.
+- After verifying each authorized batch, review the diff and commit only the
+  files belonging to that batch. Keep formatting-only commits separate, leave
+  unrelated changes untouched, and do not push unless requested.
 
 ## Report the outcome
 
-Report the committed batches, deliberate deferrals, and which checks passed,
-were blocked, or were not run. Distinguish a compatible restore and build from
-a runtime check, and call out actionable warnings separately.
+Report each batch’s commit ID and explain why any changes were left uncommitted.
+Report deliberate deferrals and which checks passed, were blocked, or were not
+run. Distinguish a compatible restore and build from a runtime check, and call
+out actionable warnings separately.
