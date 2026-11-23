@@ -611,6 +611,11 @@ class ExportLogic: Operation {
 			if( AppStatics.WebProjectIsLegacy( installation, app ) ) {
 				IoMethods.ExecuteWithTempFolder( folderPath => {
 					var publishProfilePath = EwlStatics.CombinePaths( folderPath, "Publish.pubxml" );
+
+					var packagesConfigFilePath = EwlStatics.CombinePaths( app.Path, "packages.config" );
+					var isSitefinity = File.Exists( packagesConfigFilePath ) && XElement.Load( packagesConfigFilePath )
+						                   .Elements( "package" )
+						                   .Any( i => string.Equals( (string?)i.Attribute( "id" ), "Telerik.Sitefinity.Core", StringComparison.OrdinalIgnoreCase ) );
 					File.WriteAllText(
 						publishProfilePath,
 						$"""
@@ -625,7 +630,7 @@ class ExportLogic: Operation {
 						     <LaunchSiteAfterPublish>False</LaunchSiteAfterPublish>
 						     <ExcludeApp_Data>False</ExcludeApp_Data>
 						     <DeleteExistingFiles>True</DeleteExistingFiles>
-						     <PrecompileBeforePublish>True</PrecompileBeforePublish>
+						     <PrecompileBeforePublish>{!isSitefinity}</PrecompileBeforePublish>
 						     <EnableUpdateable>False</EnableUpdateable>
 						     <DebugSymbols>True</DebugSymbols>
 						     <WDPMergeOption>MergeAllOutputsToASingleAssembly</WDPMergeOption>
