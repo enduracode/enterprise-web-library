@@ -60,7 +60,7 @@ class UpdateDependentLogic: Operation {
 
 		var bomlessEncoding = new UTF8Encoding( false );
 		foreach( var filePath in IoMethods.GetFilePathsInFolder( installation.GeneralLogic.Path, searchPattern: "*.cs", searchOption: SearchOption.AllDirectories )
-			        .OrderBy( i => i ) ) {
+			        .Order( StringComparer.Ordinal ) ) {
 			if( Path.GetFileName( filePath ).Count( i => i == '.' ) > 1 )
 				continue;
 			if( installation.ExistingInstallationLogic.RuntimeConfiguration.SystemUsesLegacyEwl == true &&
@@ -95,7 +95,7 @@ class UpdateDependentLogic: Operation {
 			        .Where( i => installation.ExistingInstallationLogic.RuntimeConfiguration.SystemUsesLegacyEwl != true || !Path
 				                     .GetRelativePath( installation.GeneralLogic.Path, i )
 				                     .StartsWith( "packages" + Path.DirectorySeparatorChar, StringComparison.Ordinal ) )
-			        .OrderBy( i => i ) ) {
+			        .Order( StringComparer.Ordinal ) ) {
 			if( installation.ExistingInstallationLogic.RuntimeConfiguration.SystemUsesLegacyEwl == true &&
 			    Path.GetFileName( filePath ).Equals( "Standard Library Files.xml", StringComparison.Ordinal ) )
 				continue;
