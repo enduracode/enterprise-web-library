@@ -632,11 +632,11 @@ class ExportLogic: Operation {
 						     <UseMerge>True</UseMerge>
 						     <SingleAssemblyName>{project.NamespaceAndAssemblyName}.Package</SingleAssemblyName>
 						   </PropertyGroup>
-						   <ItemGroup>
-						     <AssemblyAttributes Include="AssemblyTitle">
-						       <Value>{project.NamespaceAndAssemblyName}.Package</Value>
-						     </AssemblyAttributes>
-						   </ItemGroup>
+						   <Target Name="EwlSetMergeAssemblyInfo" AfterTargets="AspNetPreCompile">
+						     <PropertyGroup>
+						       <AssemblyInfoDll>$(TargetPath)</AssemblyInfoDll>
+						     </PropertyGroup>
+						   </Target>
 						 </Project>
 						 """ );
 
