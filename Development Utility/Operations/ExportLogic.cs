@@ -670,7 +670,11 @@ class ExportLogic: Operation {
 
 				var webConfigPath = EwlStatics.CombinePaths( serverSideLogicFolderPath, "Legacy", app.Name, WebApplication.WebConfigFileName );
 				var webConfig = XDocument.Load( webConfigPath, LoadOptions.PreserveWhitespace );
-				if( webConfig.Root!.Element( "system.web" )?.Element( "compilation" ) is {} compilation )
+				if( webConfig.Root!.ToCollection()
+					    .Concat( webConfig.Root!.Elements( "location" ).Where( i => (string?)i.Attribute( "path" ) == "." ) )
+					    .Elements( "system.web" )
+					    .Elements( "compilation" )
+					    .FirstOrDefault() is {} compilation )
 					compilation.SetAttributeValue( "debug", "false" );
 				if( webConfig.Root.Element( "system.webServer" )
 					    ?.Element( "modules" )
