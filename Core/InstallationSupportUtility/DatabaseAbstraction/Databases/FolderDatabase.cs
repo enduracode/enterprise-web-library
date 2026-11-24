@@ -10,7 +10,7 @@ using Tewl.IO;
 
 namespace EnterpriseWebLibrary.InstallationSupportUtility.DatabaseAbstraction.Databases;
 
-internal class FolderDatabase: Database {
+class FolderDatabase: Database {
 	private readonly FolderDatabaseInfo info;
 
 	public FolderDatabase( FolderDatabaseInfo info ) {

@@ -4,7 +4,7 @@ using EnterpriseWebLibrary.DatabaseSpecification;
 
 namespace EnterpriseWebLibrary.InstallationSupportUtility.DatabaseAbstraction.Databases;
 
-internal class NoDatabase: Database {
+class NoDatabase: Database {
 	DatabaseInfo? Database.Info => null;
 
 	string Database.SecondaryDatabaseName => throw new NotSupportedException();
