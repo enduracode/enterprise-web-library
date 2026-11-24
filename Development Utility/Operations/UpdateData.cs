@@ -12,7 +12,7 @@ using Tewl.IO;
 
 namespace EnterpriseWebLibrary.DevelopmentUtility.Operations;
 
-internal class UpdateData: Operation {
+class UpdateData: Operation {
 	private static readonly Operation instance = new UpdateData();
 	public static Operation Instance => instance;
 	private UpdateData() {}
