@@ -32,7 +32,7 @@
 		/>
 		<PackageReference Include="Azure.ResourceManager.Storage" Version="1.9.0" />
 		<PackageReference Include="Azure.Storage.Blobs" Version="12.30.2" />
-		<PackageReference Include="Dapper" Version="2.1.89" />
+		<PackageReference Include="Dapper" Version="2.1.100" />
 		<PackageReference Include="Destructurama.JsonNet" Version="4.0.2" />
 		<PackageReference Include="Ewl.Tools" Version="36.0.0" />
 		<PackageReference
