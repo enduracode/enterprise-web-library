@@ -30,9 +30,14 @@ public interface Database {
 	int GetLineMarker();
 	void UpdateLineMarker( int value );
 
+
 	// Data package support
+
 	void ExportToFile( ExportFile file );
-	void DeleteAndReCreateFromFile( ExportFile file, IReadOnlyCollection<string> dataMigrationUsers, IReadOnlyCollection<string> dataModificationUsers );
+
+	void DeleteAndReCreateFromFile(
+		bool isLive, ExportFile file, IReadOnlyCollection<string> dataMigrationUsers, IReadOnlyCollection<string> dataModificationUsers );
+
 
 	// Other
 	IEnumerable<DataRow> GetDataTypes();

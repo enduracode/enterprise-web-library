@@ -51,7 +51,7 @@ public class Postgres: Database {
 	}
 
 	void Database.DeleteAndReCreateFromFile(
-		ExportFile file, IReadOnlyCollection<string> dataMigrationUsers, IReadOnlyCollection<string> dataModificationUsers ) {
+		bool isLive, ExportFile file, IReadOnlyCollection<string> dataMigrationUsers, IReadOnlyCollection<string> dataModificationUsers ) {
 		var ownerRole = PostgresInfo.GetOwnerRoleName( info.Database );
 		executeDbMethodWithSpecifiedDatabaseInfo(
 			new PostgresInfo( ( (DatabaseInfo)info ).SecondaryDatabaseName, info.Host, info.Port, "postgres", false ),

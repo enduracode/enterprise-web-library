@@ -103,7 +103,7 @@ public class Oracle: Database {
 	}
 
 	void Database.DeleteAndReCreateFromFile(
-		ExportFile file, IReadOnlyCollection<string> dataMigrationUsers, IReadOnlyCollection<string> dataModificationUsers ) {
+		bool isLive, ExportFile file, IReadOnlyCollection<string> dataMigrationUsers, IReadOnlyCollection<string> dataModificationUsers ) {
 		if( file.IsAzureBlob )
 			throw new NotSupportedException();
 		file.TryGetFilePath( out var filePath );

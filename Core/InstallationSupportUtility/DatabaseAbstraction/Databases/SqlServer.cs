@@ -14,6 +14,8 @@ using Tewl.IO;
 namespace EnterpriseWebLibrary.InstallationSupportUtility.DatabaseAbstraction.Databases;
 
 public class SqlServer: Database {
+	private const int initialLogSizeMebibytes = 10;
+
 	private readonly SqlServerInfo info;
 	private readonly string databaseIdentifier;
 	private readonly string dataLogicalFileName;
@@ -92,10 +94,14 @@ public class SqlServer: Database {
 	}
 
 	void Database.DeleteAndReCreateFromFile(
-		ExportFile file, IReadOnlyCollection<string> dataMigrationUsers, IReadOnlyCollection<string> dataModificationUsers ) {
+		bool isLive, ExportFile file, IReadOnlyCollection<string> dataMigrationUsers, IReadOnlyCollection<string> dataModificationUsers ) {
 		bool? fileExisted = null;
 		executeDbMethodAgainstMaster( cn => fileExisted = deleteAndReCreateFromFile( cn, file ) );
 		ExecuteDbMethod( cn => {
+			var useSimpleRecoveryModelToConserveSpace = !isLive && !file.IsAzureBlob;
+			if( useSimpleRecoveryModelToConserveSpace )
+				executeLongRunningCommand( cn, $"ALTER DATABASE {databaseIdentifier} SET RECOVERY SIMPLE" );
+
 			if( !fileExisted!.Value ) {
 				executeLongRunningCommand( cn, "ALTER DATABASE {0} SET AUTO_UPDATE_STATISTICS_ASYNC ON".FormatWith( databaseIdentifier ) );
 				executeLongRunningCommand( cn, "ALTER DATABASE {0} SET ALLOW_SNAPSHOT_ISOLATION ON".FormatWith( databaseIdentifier ) );
@@ -103,6 +109,14 @@ public class SqlServer: Database {
 
 				executeLongRunningCommand( cn, "CREATE SEQUENCE MainSequence AS int MINVALUE 1" );
 			}
+			else if( useSimpleRecoveryModelToConserveSpace )
+				// If the first shrink advances the log’s write position, the next checkpoint may make more of the tail inactive so the second shrink can release it.
+				2.Times( () => {
+					executeLongRunningCommand( cn, "CHECKPOINT" );
+					executeLongRunningCommand(
+						cn,
+						$"DBCC SHRINKFILE( N'{logLogicalFileName.Replace( "'", "''", StringComparison.Ordinal )}', {initialLogSizeMebibytes} )" );
+				} );
 
 			if( file.IsAzureBlob ) {
 				var oldUsers = new List<string>();
@@ -216,20 +230,22 @@ public class SqlServer: Database {
 
 		executeLongRunningCommand(
 			cn,
-			@"CREATE DATABASE {0}
-ON (
-	NAME = {1},
-	FILENAME = '{2}',
-	SIZE = 100MB,
-	FILEGROWTH = 15%
-)
-LOG ON (
-	NAME = {3},
-	FILENAME = '{4}',
-	SIZE = 10MB,
-	MAXSIZE = 1000MB,
-	FILEGROWTH = 100MB
-)".FormatWith( databaseIdentifier, dataLogicalFileName, getSqlServerFilePath( dataFilePath ), logLogicalFileName, getSqlServerFilePath( logFilePath ) ) );
+			$"""
+			 CREATE DATABASE {databaseIdentifier}
+			 ON (
+			 	NAME = {dataLogicalFileName},
+			 	FILENAME = '{getSqlServerFilePath( dataFilePath )}',
+			 	SIZE = 100MB,
+			 	FILEGROWTH = 15%
+			 )
+			 LOG ON (
+			 	NAME = {logLogicalFileName},
+			 	FILENAME = '{getSqlServerFilePath( logFilePath )}',
+			 	SIZE = {initialLogSizeMebibytes}MB,
+			 	MAXSIZE = 1000MB,
+			 	FILEGROWTH = 100MB
+			 )
+			 """ );
 		return false;
 	}
 

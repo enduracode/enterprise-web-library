@@ -104,7 +104,7 @@ public class MySql: Database {
 	}
 
 	void Database.DeleteAndReCreateFromFile(
-		ExportFile file, IReadOnlyCollection<string> dataMigrationUsers, IReadOnlyCollection<string> dataModificationUsers ) {
+		bool isLive, ExportFile file, IReadOnlyCollection<string> dataMigrationUsers, IReadOnlyCollection<string> dataModificationUsers ) {
 		using( var sw = new StringWriter() ) {
 			sw.WriteLine( "DROP DATABASE IF EXISTS {0};".FormatWith( getDelimitedIdentifier( info.Database ) ) );
 			sw.WriteLine( "CREATE DATABASE {0};".FormatWith( getDelimitedIdentifier( info.Database ) ) );

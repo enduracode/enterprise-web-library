@@ -47,7 +47,7 @@ class FolderDatabase: Database {
 	}
 
 	void Database.DeleteAndReCreateFromFile(
-		ExportFile file, IReadOnlyCollection<string> dataMigrationUsers, IReadOnlyCollection<string> dataModificationUsers ) {
+		bool isLive, ExportFile file, IReadOnlyCollection<string> dataMigrationUsers, IReadOnlyCollection<string> dataModificationUsers ) {
 		if( file.IsAzureBlob ) {
 			if( file.TryGetAzureBlob( out var containerUrl, out var blobName ) ) {
 				var blobClient = new BlobClient( new Uri( $"{containerUrl}/{blobName}" ), new ManagedIdentityCredential( ManagedIdentityId.SystemAssigned ) );

@@ -176,7 +176,11 @@ public static class DataStatics {
 			throw new UserCorrectableException(
 				"Failed to re-create the {0} because the data package did not exist, or did not contain a file.".FormatWith(
 					DatabaseOps.GetDatabaseNounPhrase( database ) ) );
-		database.DeleteAndReCreateFromFile( file, dataMigrationUsers, dataModificationUsers );
+		database.DeleteAndReCreateFromFile(
+			installation.ExistingInstallationLogic.RuntimeConfiguration.InstallationType == InstallationType.Live,
+			file,
+			dataMigrationUsers,
+			dataModificationUsers );
 		if( !fileExists )
 			Log.Information(
 				"Created a new {0} because the data package did not exist, or did not contain a file.".FormatWith( DatabaseOps.GetDatabaseNounPhrase( database ) ) );
