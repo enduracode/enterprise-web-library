@@ -63,10 +63,18 @@ class UpdateOpencode: Operation {
 	                                    $taskId = @{ TaskPath = '\'; TaskName = 'OpenCode Server' }
 	                                    $task = Get-ScheduledTask @taskId
 	                                    $sid = (Get-LocalUser -Name agents).SID.Value
-	                                    if ($task.Principal.UserId -notin @("$env:COMPUTERNAME\agents", $sid) -or
-	                                        @($task.Actions).Count -ne 1 -or $task.Actions[0].Execute -ne $oc -or
-	                                        $task.Actions[0].Arguments -ne 'serve --service --hostname 127.0.0.1 --port 45278' -or
-	                                        $task.State -notin @('Ready', 'Running')) { throw 'Unexpected OpenCode Server task configuration or state.' }
+	                                    $userId = $task.Principal.UserId
+	                                    if ($userId -ne $sid) {
+	                                        try { $taskSid = ([Security.Principal.NTAccount]::new($userId)).Translate([Security.Principal.SecurityIdentifier]).Value }
+	                                        catch { throw "Could not resolve OpenCode Server task account '$userId'." }
+	                                        if ($taskSid -ne $sid) { throw "Unexpected OpenCode Server task account '$userId'; expected local agents." }
+	                                    }
+	                                    if (@($task.Actions).Count -ne 1) { throw 'Expected exactly one OpenCode Server task action.' }
+	                                    $action = $task.Actions[0]
+	                                    $exe = $action.Execute -replace '^"([^"]+)"$', '$1'
+	                                    if ($exe -ne $oc) { throw "Unexpected OpenCode Server task executable '$exe'; expected '$oc'." }
+	                                    if ($action.Arguments -ne 'serve --service --hostname 127.0.0.1 --port 45278') { throw 'Unexpected OpenCode Server task arguments.' }
+	                                    if ($task.State -notin @('Ready', 'Running')) { throw "Unexpected OpenCode Server task state '$($task.State)'." }
 	                                    $profilePath = (Get-ItemProperty "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\ProfileList\$sid").ProfileImagePath
 	                                    $password = (Get-Content -LiteralPath (Join-Path $profilePath '.config\opencode\service.json') -Raw | ConvertFrom-Json).password
 	                                    if (!$password) { throw 'OpenCode service credentials are missing.' }
@@ -148,6 +156,7 @@ class UpdateOpencode: Operation {
 
 	[ SupportedOSPlatform( "windows" ) ]
 	private static void execute( IReadOnlyList<string> arguments ) {
+		Console.OutputEncoding = Encoding.UTF8;
 		if( Console.IsInputRedirected || Environment.UserName.EqualsIgnoreCase( "agents" ) )
 			throw new Exception( "Run update-opencode interactively from your personal account." );
 		using var identity = WindowsIdentity.GetCurrent();
