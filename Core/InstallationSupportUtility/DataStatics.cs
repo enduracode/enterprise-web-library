@@ -47,6 +47,9 @@ public static class DataStatics {
 		}
 
 		return () => {
+			var secondaryDatabases = recognizedInstallation?.RecognizedInstallationLogic.SecondaryDatabasesIncludedInDataPackages ??
+			                         ( (UnrecognizedInstallation)installation ).UnrecognizedInstallationLogic.AllSecondaryDatabases;
+
 			IoMethods.ExecuteWithTempFolder( tempFolderPath => {
 				string packageFolderPath;
 				if( installation.ExistingInstallationLogic.InstallationInAzure || source?.IsAzureInstallation == true )
@@ -87,32 +90,16 @@ public static class DataStatics {
 					packageFolderPath,
 					dataMigrationUsers,
 					dataModificationUsers );
-				if( recognizedInstallation is not null )
-					foreach( var secondaryDatabase in recognizedInstallation.RecognizedInstallationLogic.SecondaryDatabasesIncludedInDataPackages )
-						deleteAndReCreateDatabase(
-							installation,
-							secondaryDatabase,
-							databaseHasMinimumDataRevision(
-								installation.ExistingInstallationLogic.RuntimeConfiguration.GetSecondaryDatabaseSystemConfiguration(
-									secondaryDatabase.SecondaryDatabaseName ) ),
-							sourceInstallationType,
-							packageFolderPath,
-								[ ],
-							dataModificationUsers );
-				else {
-					var unrecognizedInstallation = (UnrecognizedInstallation)installation;
-					foreach( var secondaryDatabase in unrecognizedInstallation.UnrecognizedInstallationLogic.AllSecondaryDatabases )
-						deleteAndReCreateDatabase(
-							installation,
-							secondaryDatabase,
-							databaseHasMinimumDataRevision(
-								installation.ExistingInstallationLogic.RuntimeConfiguration.GetSecondaryDatabaseSystemConfiguration(
-									secondaryDatabase.SecondaryDatabaseName ) ),
-							sourceInstallationType,
-							packageFolderPath,
-								[ ],
-							dataModificationUsers );
-				}
+				foreach( var secondaryDatabase in secondaryDatabases )
+					deleteAndReCreateDatabase(
+						installation,
+						secondaryDatabase,
+						databaseHasMinimumDataRevision(
+							installation.ExistingInstallationLogic.RuntimeConfiguration.GetSecondaryDatabaseSystemConfiguration( secondaryDatabase.SecondaryDatabaseName ) ),
+						sourceInstallationType,
+						packageFolderPath,
+							[ ],
+						dataModificationUsers );
 			} );
 
 			DatabaseOps.WaitForDatabaseRecovery( installation.ExistingInstallationLogic.Database );
@@ -142,7 +129,7 @@ public static class DataStatics {
 					installation,
 					installation.ExistingInstallationLogic.Database,
 					installation.ExistingInstallationLogic.RuntimeConfiguration.PrimaryDatabaseSystemConfiguration );
-				foreach( var secondaryDatabase in recognizedInstallation?.RecognizedInstallationLogic.SecondaryDatabasesIncludedInDataPackages ?? [ ] )
+				foreach( var secondaryDatabase in secondaryDatabases )
 					doDatabaseLiveToIntermediateConversionIfCommandsExist(
 						installation,
 						secondaryDatabase,
