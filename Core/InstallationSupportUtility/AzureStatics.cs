@@ -119,7 +119,7 @@ public static class AzureStatics {
 				configuration.AzureHosting!.SubscriptionId,
 				GetResourceGroupName( configuration, configuration.InstallationType ),
 				GetContainerAppJobName( configuration, configuration.InstallationShortName ) ) );
-		var executionName = job.Start( WaitUntil.Started ).Value.Name;
+		var executionName = job.Start( WaitUntil.Completed ).Value.Name;
 
 		InstallationConfiguration.WriteAzureJobStartData(
 			GetJobContainerUrl( configuration, configuration.InstallationType, credential: credential ),
