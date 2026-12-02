@@ -1445,6 +1445,7 @@ class UpdateDependentLogic: Operation {
 				        "template": "Select standard development mode as defined in the project rules. Keep it active across requests until `/adhoc` is invoked, including in session summaries."
 				      }
 				    },
+				    "plugins": ["-opencode.provider.openai-context-caps"],
 				    "permissions": [
 				      { "action": "edit", "resource": "{{nugetGlobalPackagesPattern}}", "effect": "deny" }
 				    ],
