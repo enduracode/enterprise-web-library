@@ -228,7 +228,7 @@ remote — any of which can destroy work done by the primary agent or the user:
 - `git stash`
 
 The **only VCS write operation permitted** is a single `commit` of the exact
-formatted-file list with message `Formatted code`, and only when all of the
+formatted-file list with message `Formatted code.`, and only when all of the
 following hold:
 
 - the caller explicitly requested a commit, AND
@@ -495,7 +495,7 @@ for this invocation and report any cleanup failures.
 
 Only commit if the caller asks you to commit. If so, and if any files were
 modified by formatting (including Steps 3a and 3b), commit ONLY the formatted files with the message
-`Formatted code`. Pass the exact file list on the commit command line —
+`Formatted code.` Pass the exact file list on the commit command line —
 never use `.`, `--all`, `-A`, or `-a`. If no files were modified, skip the
 commit and report that no formatting changes were needed. If the caller
 does not ask you to commit, skip this step.

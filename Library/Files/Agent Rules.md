@@ -68,6 +68,7 @@ Update .NET tool versions using `dotnet tool update <package> --version <version
 ## Source Ownership and Tools
 
 - Preserve existing work. If a `.hg` directory is present, load `ewl-mercurial` before version-control commands and use Mercurial. Otherwise determine the actual VCS rather than assuming Git.
+- Write commit messages in the past tense. End sentences with a period (e.g., “Formatted code.”).
 - **Edit sources, not generated output.** Do not edit `Generated Code\`, `.ewlt.cs`, or other files marked as generated. Reading generated output is encouraged when needed to understand or verify behavior.
 - Prefer dedicated tools for file reads, searches, and edits. In OpenCode, use the native `shell` tool configured to PowerShell 7. The EWL plugin initializes UTF-8 before command output; do not wrap commands in another shell. Follow the actual shell tool's description and quote paths containing spaces or non-ASCII characters.
 

@@ -22,6 +22,8 @@ component-based web framework layered on top (no Razor views). Source control is
 Mercurial. If a `.hg` directory is present, load the `ewl-mercurial` skill
 before running any version control commands.
 
+Write commit messages in the past tense. End sentences with a period (e.g., “Formatted code.”).
+
 ### Key Projects
 
 | Project | Purpose |
