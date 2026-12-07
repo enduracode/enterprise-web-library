@@ -41,6 +41,8 @@ For custom CSS, JavaScript, or browser-platform work, fetch and read the current
 
 ## Essential framework boundaries
 
+**Compose child components.** When passing a single child, pass it directly if the API accepts one; use `.ToCollection()` if the API requires a collection. When composing multiple children, start with the first child component or child sequence. Chain `.Append(...)` for each additional component and `.Concat(...)` for each additional sequence, including fixed sets of children. Use the single-component extensions to start the chain directly from a child, specifying the shared component type when needed (for example, `paragraph.Append<FlowComponent>( formItemList )`). Call `.Materialize()` when the receiving API requires a materialized collection.
+
 Construct controls and `ButtonSetup` inside their intended form-action scope. `getContent` already runs in the page’s `DataUpdate` scope; an explicit full-postback form replaces that scope. Automatic updates do not save every keystroke, and intermediate postbacks skip the page data update. Read the selected workflow before composing these behaviors.
 
 Edit maintained sources, not generated output. Follow the active development mode’s generation/build rules. Examples use generic system-owned names; verify generated names and the consuming EWL version. A reference’s source paths are relative to the EWL checkout, not necessarily the client system.
