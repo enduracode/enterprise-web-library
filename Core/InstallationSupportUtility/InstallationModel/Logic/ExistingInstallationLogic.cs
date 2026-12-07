@@ -240,17 +240,16 @@ public class ExistingInstallationLogic {
 				}
 				else
 					output = TewlContrib.ProcessTools.RunProgram(
-							EwlStatics.CombinePaths(
-								generalInstallationLogic.Path,
-								IsuStatics.DataMigratorProjectName,
-								runtimeConfiguration.InstallationType == InstallationType.Development
-									? ConfigurationStatics.GetProjectOutputFolderPath( true, runtimeIdentifier: RuntimeInformation.RuntimeIdentifier )
-									: "",
-								IsuStatics.DataMigratorNamespaceAndAssemblyName ),
-							"",
-							"",
-							true )
-						.TrimEnd();
+						EwlStatics.CombinePaths(
+							generalInstallationLogic.Path,
+							IsuStatics.DataMigratorProjectName,
+							runtimeConfiguration.InstallationType == InstallationType.Development
+								? ConfigurationStatics.GetProjectOutputFolderPath( true, runtimeIdentifier: RuntimeInformation.RuntimeIdentifier )
+								: "",
+							IsuStatics.DataMigratorNamespaceAndAssemblyName ),
+						"",
+						"",
+						true );
 			}
 			catch( Exception e ) {
 				const string message = "Failed to migrate data.";

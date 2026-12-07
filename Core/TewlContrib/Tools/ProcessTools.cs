@@ -127,8 +127,14 @@ public static class ProcessTools {
 			p.StartInfo.RedirectStandardError = true;
 			var output = new StringWriter();
 			var errorOutput = new StringWriter();
-			p.OutputDataReceived += ( ( _, e ) => output.WriteLine( e.Data ) );
-			p.ErrorDataReceived += ( ( _, e ) => errorOutput.WriteLine( e.Data ) );
+			p.OutputDataReceived += ( _, e ) => {
+				if( e.Data is not null )
+					output.WriteLine( e.Data );
+			};
+			p.ErrorDataReceived += ( _, e ) => {
+				if( e.Data is not null )
+					errorOutput.WriteLine( e.Data );
+			};
 
 			p.Start();
 
