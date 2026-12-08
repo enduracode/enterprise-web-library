@@ -4,7 +4,7 @@
 			Include="FluentMigrator.Runner.Postgres"
 			Version="8.0.1"
 		/>
-		<PackageReference Include="Npgsql.NodaTime" Version="10.0.4" />
+		<PackageReference Include="Npgsql.NodaTime" Version="11.0.0" />
 	</ItemGroup>
 
 	<ItemGroup>
