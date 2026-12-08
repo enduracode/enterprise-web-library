@@ -40,10 +40,10 @@
 			Version="8.0.1"
 		/>
 		<PackageReference Include="Imageflow.AllPlatforms" Version="0.15.1" />
-		<PackageReference Include="Microsoft.Data.SqlClient" Version="7.1.2" />
+		<PackageReference Include="Microsoft.Data.SqlClient" Version="8.0.0" />
 		<PackageReference
 			Include="Microsoft.Data.SqlClient.Extensions.Azure"
-			Version="7.1.2"
+			Version="8.0.0"
 		/>
 		<PackageReference
 			Include="Microsoft.Extensions.Hosting.WindowsServices"
