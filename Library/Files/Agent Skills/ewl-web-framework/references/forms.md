@@ -31,6 +31,16 @@ protected override PageContent getContent() {
 
 Construct the content, footer button, and controls inside that callback. Controls associate validation with the current actions; `ButtonSetup` captures the current default action. Do not prebuild them outside the intended scope. Allocate new IDs only in the successful modification callback, not while rendering. Reuse the web request’s automatic database connection/modification lifecycle.
 
+## Modification delegates from form helpers
+
+When reusable controls need to supply work for the save, build them inside the caller’s form-action scope and expose a delegate through an `out` parameter. The delegate can close over the modification object or values populated by the controls’ validators. Invoke it during the caller’s modification method after successful validation, in the order required by the save. Keep work that doesn’t depend on the controls in the caller.
+
+- Use `out Action` when the delegate needs no arguments and returns no value. `BlobFileManager` supplies a modification method that persists the validated upload and supplies the file ID through a setter.
+- Use `out Action<T>` or a delegate with more parameters for values the caller supplies during the save. `AuthenticationStatics.GetPasswordModificationFormItems` supplies an `Action<int>` so the caller can pass a user ID after inserting or updating the user.
+- Use `out Func<TResult>` or a `Func` with parameters when the caller needs a result. For example, an address editor can expose a `Func<bool, int?>` that takes a flag indicating whether an address row must exist and returns the address ID for the parent modification.
+
+Set up the caller’s delegate variable before registering the modification method, and assign it while building the controls. If the controls may be omitted or their validation may be skipped, make it explicit when the delegate can run and what it should do in that case.
+
 ## Generated form items
 
 Generated modification objects supply controls and validation. The first boolean parameter commonly controls whether the field is optional; verify the generated overload instead of extrapolating it to every control.
@@ -68,5 +78,7 @@ FormState.ExecuteWithValidationPredicate(
 ```
 
 Ensure controlling values have validated before reading them. Handle invalid controlling selections explicitly; do not access an uninitialized `DataValue`. When a field becomes irrelevant, deliberately clear or preserve its persisted value according to the domain rule. See [temporary state and client-side changes](client-side.md) for controlling values and conditional display.
+
+A helper can also return an `out Action` to clear a pending value during validation. Invoke it from the controlling field’s validator after that field has validated. It should only update form state or a modification object; save the data during the modification phase. See the [budget-clearer example](client-side.md#temporary-values-with-datavalue).
 
 Intermediate postbacks have different processing semantics. Use the [partial-update workflow](partial-updates.md); do not infer its validation behavior from this full-submit example.

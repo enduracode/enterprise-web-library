@@ -6,6 +6,18 @@ Library code. Use the caller's validator when errors belong to its existing
 validation operation; a temporary validator is useful when a result needs local
 handling or its message needs translation or added context.
 
+## Validation messages
+
+Let the surrounding context identify the input when it already does so. For an
+error shown beside a labeled control, match the built-in wording and use the
+message to explain a condition that helps the user correct the input. For
+example, “A value is required for this billing category.” explains why the
+labeled field needs a value without repeating its name.
+
+When errors are read on their own or together with errors for other inputs,
+include the field or row context needed to identify the problem. Prefer the
+built-in message when it already provides enough information.
+
 ## Inspect an individual result
 
 Prefer `ValidationResult<T>.Error( out var value )` when branching on the outcome

@@ -14,6 +14,8 @@ Do not perform skipped formatting or review workflows manually as a substitute. 
 
 In ad hoc mode, the generation and build restrictions override requirements elsewhere to regenerate or build after changes, including generation-input changes. Do not trigger generation or builds indirectly through tests or other verification commands unless explicitly requested; use no-build options or skip checks that require them.
 
+Honor [approved-file locks](Library/Files/Agent%20Rules.md#approved-files) in both development modes.
+
 ## Project Overview
 
 Enterprise Web Library (EWL) is an opinionated .NET framework for building web-based enterprise software.
@@ -159,6 +161,8 @@ Non-EWL agents, skills, tools, and system-specific commands outside these owned 
 
 ## Code Style Guidelines
 
+Follow the [shared code-style rules](Library/Files/Agent%20Rules.md#code-style) for delegate names, deferred initialization, and single-item collection wrapping.
+
 ### Naming Conventions
 
 | Element | Convention | Example |
@@ -204,7 +208,6 @@ Non-EWL agents, skills, tools, and system-specific commands outside these owned 
 - **Tuples** for multi-return values: `( bool secure, string host, int port, string path )`
 - Extension methods used heavily: `.ToCollection()`, `.Materialize()`, `.Any()`
 - When adding individual items to a sequence, prefer chained `.Append(...)` calls over introducing `.ConcatItems(...)` or `.Concat( [ a, b ] )`. Preserve existing `ConcatItems` usages. Use `Concat` for another sequence, including collection expressions containing spreads; preserve mixed `Append`/`Concat` chains. This preference does not apply to standalone collection expressions.
-- Avoid unnecessary `.ToCollection()` calls: pass the item directly when an equivalent single-item overload exists, or use a single-object extension method to start a chain when available. Verify overload compatibility and behavior; keep wrapping when the consumer requires a collection.
 
 ### Error Handling
 

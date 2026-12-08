@@ -36,14 +36,21 @@ state. The framework generally manages cache and transaction boundaries:
   commit/rollback boundaries, at which the framework resets caches. Multiple
   databases have separate transactions, not one globally atomic snapshot.
 
-Do not add manual `ExecuteWithCache` blocks or ad hoc cache resets to normal
-automatic-connection scopes. These scopes already enable retrieval caching;
-`ExecuteWithModificationsEnabled` provides the write/cache lifecycle. Legacy
-code may explicitly use read-only `DataAccessState.Current.ExecuteWithCache(...)`
-blocks. Those enable caching, **not** a database transaction. Coordinate them
-with the transaction lifetime, exclude modifications, and do not reuse cached
-results across transaction boundaries. Nested cache blocks reuse the existing
-cache.
+Use the default cached phase for reads that do not need to happen during
+modification. It already has caching enabled and does not need a manual cache
+block or reset.
+
+During the modification phase, use `DataAccessState.Current.ExecuteWithCache`
+for operations that may query the database and do not write to it. Start the
+region after any writes those operations need to see, and keep database writes
+outside the region. For example, after inserting a row, retrieve it, render a
+notification, and call `EmailStatics.SendEmailWithDefaultFromAddress` inside the
+same cache region. The call can look up the default sender and queues delivery;
+it does not write to the database. Delivery still happens after commit.
+
+`ExecuteWithCache` enables caching within the current transaction. It does not
+start a new transaction or refresh its snapshot. Nested cache blocks reuse the
+existing cache. Do not reuse cached results across transaction boundaries.
 
 Stored procedures, raw SQL, and external-process writes do not independently
 invalidate arbitrary generated query caches. Use the normal modification

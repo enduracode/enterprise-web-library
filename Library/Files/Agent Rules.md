@@ -72,6 +72,10 @@ Update .NET tool versions using `dotnet tool update <package> --version <version
 - **Edit sources, not generated output.** Do not edit `Generated Code\`, `.ewlt.cs`, or other files marked as generated. Reading generated output is encouraged when needed to understand or verify behavior.
 - Prefer dedicated tools for file reads, searches, and edits. In OpenCode, use the native `shell` tool configured to PowerShell 7. The EWL plugin initializes UTF-8 before command output; do not wrap commands in another shell. Follow the actual shell tool's description and quote paths containing spaces or non-ASCII characters.
 
+### Approved files
+
+When the user asks to lock a file they have approved, treat it as ready for commit and leave it out of further edits, formatting, and cleanup unless they reopen it. Do not change file permissions. Approval alone does not authorize a commit.
+
 ### Agent Configuration Ownership
 
 The generator is `updateOpenCodeConfig` in `Development Utility\Operations\UpdateDependentLogic.cs` in the **EWL source repository**. Its file sources live under that repository's `Library\Files\`, not this system's tree.
@@ -110,6 +114,7 @@ Follow surrounding code and system-specific conventions, with these EWL defaults
 | Private constants | camelCase | `tickInterval` |
 
 - Do not add an `Async` suffix solely because a method is asynchronous. Use the normal method naming conventions. Preserve names required by implemented interfaces, overrides, or external contracts (for example, `DisposeAsync`).
+- Use a singular noun before a delegate-role suffix such as `Getter` or `Predicate`, even if the delegate returns a collection. For example, use `timeEntryEmailRecipientGetter` for the delegate and `emailRecipients` for the collection.
 - File-scoped namespaces; `using` directives at the top, System first, then other namespaces alphabetically, without blank lines between groups.
 - At a necessary synchronous boundary (such as `SystemInitializer.CleanUpStatics`), bridge async operations with `Task.Run( async () => await operation() ).Wait()` for no result, or `.Result` for a returned value. Do not use `.GetAwaiter().GetResult()` for this bridge. Keep async callers async; use the bridge only where the calling contract is synchronous.
 - Tabs for indentation. Spaces inside parentheses and attribute brackets: `( value )`, `[ Test ]`. No spaces inside generic angle brackets: `Func<Instant>`.
@@ -118,9 +123,10 @@ Follow surrounding code and system-specific conventions, with these EWL defaults
 - Order overrides and interface implementations consistently with their base-class/interface declarations. Across multiple contracts or inheritance levels, follow the established logical execution/call-tree order rather than automatically grouping ancestor members first. Use the framework implementation and established examples to determine that order, keeping related private helpers near their callers. Ordering imposed by the cleanup agent takes precedence; do not undo its member reordering.
 - Preserve non-ASCII typography in prose; do not convert curly quotes to straight quotes. Use ordinary targeted edits with literal Unicode characters when needed, and preserve code syntax and literal data.
 - Strings should be nullable only when `null` means something distinct from empty. Optional string parameters normally default to `""`.
+- When a reference must be assigned later and has no meaningful initial value, initialize it to `null` rather than a dummy object or empty collection. Let unexpected use before assignment fail. Handle `null` on paths where the value can legitimately remain unset, such as after validation of another field fails.
 - Prefer applicable EWL/TEWL helpers such as `.ToCollection()`, `.Materialize()`, and `.ToComponents()`. Consult the abstraction inventory when implementing utility-like behavior; do not replace existing helpers with manual equivalents.
 - When adding individual items to a sequence, prefer chained `.Append(...)` calls over introducing `.ConcatItems(...)` or `.Concat( [ a, b ] )`. Preserve existing `ConcatItems` usages. Use `Concat` for another sequence, including collection expressions containing spreads; preserve mixed `Append`/`Concat` chains. This preference does not apply to standalone collection expressions.
-- Avoid unnecessary `.ToCollection()` calls: pass the item directly when an equivalent single-item overload exists, or use a single-object extension method to start a chain when available. Verify overload compatibility and behavior; keep wrapping when the consumer requires a collection.
+- When wrapping a single item to satisfy a collection contract, prefer `item.ToCollection()` over `[ item ]`. Pass the item directly when an equivalent single-item overload exists, or use a single-object extension method to start a chain when available. Verify overload compatibility and behavior.
 - **Prefer generated table-retrieval rows over duplicate models when migrating to EWL.** Use generated `*TableRetrieval.Row` types directly where they already represent the data being consumed. Add derived properties and related-data accessors in hand-written partial `Row` classes rather than introducing custom records, DTOs, or wrappers that merely copy database columns or add lookup names. Prefer generated retrievals over hand-written SQL used only to populate those duplicate structures. Introduce a separate type when it represents a genuinely distinct concept, aggregation, or external contract; explain why the row type is insufficient. Preserve authorization and existing behavior when replacing legacy retrievals.
 - Use `DataModificationException` for user-correctable data errors; follow surrounding usage of `UserCorrectableException` and `UnexpectedValueException` for other errors.
 - Follow the system's schema and established primary-key convention; EWL systems commonly allocate IDs with `MainSequence.GetNextValue()`.

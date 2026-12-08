@@ -24,6 +24,8 @@ customerHasBudget.ToFlowCheckbox(
 
 Initialize `budgetClearer` in the nested-content construction to assign the modification’s nullable budget field to null. Do not assume hiding the control clears data or skips validation.
 
+When another control also needs to clear the budget, the helper that builds the budget controls can expose the clearer as an `out Action`. The other control invokes it from its validation method when its validated value makes the budget irrelevant. The clearer changes the pending value on the modification object; the post-back’s modification method still performs the database write.
+
 ## Client-side page modification
 
 `PageModificationValue<T>` drives instant client-side display or class changes from control values:

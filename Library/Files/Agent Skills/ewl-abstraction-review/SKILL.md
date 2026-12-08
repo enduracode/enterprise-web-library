@@ -236,7 +236,9 @@ TEWL/EWL abstractions.
 |---|---|---|---|
 | Enumerable `.ToArray()` or `.ToList()` | `.Materialize()` or `.MaterializeAsList()` | CollectionTools | Inspect consumers and collection contracts using the guidance below; do not require a concrete array or mutable list solely to materialize a sequence. |
 | `.Concat( [ a, b ] )` (explicitly listed individual items, without spreads) | `.Append( a ).Append( b )` | Enumerable | Prefer chained `Append` calls; preserve existing `Append` chains and `ConcatItems` usages. See sequence-composition guidance below. |
+| `[ item ]` used to wrap one item for a collection contract | `item.ToCollection()` | CollectionTools | Pass the item directly if an equivalent single-item overload exists. |
 | `.ToCollection()` passed to a method or used to start a chain | Pass the item directly or use a single-object extension method | Receiving API / extension methods | Verify an equivalent compatible overload exists; preserve required collection wrapping. |
+| A count compared to zero for an emptiness check | `items.Any()` or `!items.Any()` | Enumerable | See the emptiness-check guidance below for strings and collection-specific exceptions. |
 | `"\n"`, `"\r\n"`, `Environment.NewLine` | `Newline` (etc.) | NewlineConstants | Available via static using in EWL systems |
 
 ### Sequence composition and single-item wrapping
@@ -249,6 +251,8 @@ TEWL/EWL abstractions.
   containing spreads. Preserve mixed `Append`/`Concat` chains. Do not flag
   standalone collection expressions such as a return value or method argument
   merely because their items could be assembled with `Append` calls.
+- When wrapping a single item for a collection contract, including a return
+  value, prefer `item.ToCollection()` over `[ item ]`.
 - For each in-scope `.ToCollection()`, inspect the actual receiving overloads and
   applicable extension methods. For example, `page.Add( component.ToCollection() )`
   can become `page.Add( component )` when `Add( FlowComponent )` is available.
@@ -258,6 +262,17 @@ TEWL/EWL abstractions.
   than assuming every API has a single-item overload. Keep wrapping when the
   consumer requires a collection or removing it changes semantics. Report the
   specific supported overload or extension method, not a speculative removal.
+
+### Emptiness checks
+
+- Prefer `items.Any()` or `!items.Any()` for ordinary collections and sequences.
+  `Enumerable.Any()` uses the count without enumerating for arrays, lists, and
+  other objects implementing `ICollection<T>` or `ICollection`, even when
+  passed through a read-only interface. A `Count` or `Length` property can avoid
+  the small overhead of that check on performance-sensitive paths. Use a
+  purpose-built `IsEmpty` property when available.
+- For strings, use `Length` when non-null, or `string.IsNullOrEmpty` when null
+  counts as empty. `Any()` on a string uses a character enumerator.
 
 ### Collection materialization and contracts
 
