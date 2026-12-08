@@ -10,10 +10,10 @@
 			Version="5.12.0"
 		/>
 		<PackageReference Include="NuGet.Configuration" Version="8.0.0" />
-		<PackageReference Include="System.CodeDom" Version="11.0.0" />
+		<PackageReference Include="System.CodeDom" Version="11.0.1" />
 
 		<!-- System.Management is a runtime dependency of NDepend.API. -->
-		<PackageReference Include="System.Management" Version="11.0.0" />
+		<PackageReference Include="System.Management" Version="11.0.1" />
 	</ItemGroup>
 
 	<ItemGroup>
