@@ -1415,7 +1415,11 @@ class UpdateDependentLogic: Operation {
 		CodeGenerationStatics.UpdateGeneratedFiles(
 			EwlStatics.CombinePaths( installation.GeneralLogic.Path, ".agents", "skills" ),
 			generatedCodeFolderPath,
-			folderPath => IoMethods.CopyFolder( EwlStatics.CombinePaths( ConfigurationStatics.FilesFolderPath, "Agent Skills" ), folderPath, false ),
+			folderPath => {
+				IoMethods.CopyFolder( EwlStatics.CombinePaths( ConfigurationStatics.FilesFolderPath, "Agent Skills" ), folderPath, false );
+				if( installation.DevelopmentInstallationLogic.SystemIsEwl || installation.SystemIsTewl() )
+					IoMethods.DeleteFolder( EwlStatics.CombinePaths( folderPath, "ewl-dependency-updates" ) );
+			},
 			preservationPredicate: path => !path.StartsWith( namePrefix, StringComparison.Ordinal ) );
 
 		var nugetGlobalPackagesPattern = EwlStatics.CombinePaths(
