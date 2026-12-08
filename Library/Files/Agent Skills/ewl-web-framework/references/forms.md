@@ -44,6 +44,19 @@ mod.GetNotesFormItem( true, controlSetup: TextControlSetup.Create( numberOfRows:
 mod.GetBudgetFormItem( label: "Amount".ToComponents(), allowEmpty: false, minValue: 10, valueStep: 5 )
 ```
 
+## Field-specific instructions
+
+Put brief instructions for a specific control in its form-item label. Start with the label text, then append a `LineBreak` and a `SideComments` component containing the instructions.
+
+```csharp
+mod.GetNotesFormItem(
+	true,
+	label: "Notes".ToComponents()
+		.Append( new LineBreak() )
+		.Append( new SideComments( "Include the check number and invoices paid.".ToComponents() ) )
+		.Materialize() )
+```
+
 ## Conditional validation
 
 Visibility alone does not disable validation. Use `FormState.ExecuteWithValidationPredicate` around construction of controls whose values become irrelevant:
