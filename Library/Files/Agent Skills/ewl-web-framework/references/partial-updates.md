@@ -6,6 +6,8 @@ Read [member ordering](member-ordering.md) when adding or reviewing page members
 
 When save should apply the last displayed preview, let the intermediate postback own the filter controls and update the URL parameters. On each request, use those parameters to rebuild the batch for the preview and for the save callback. A full save need not validate the current filter controls; edits that have not been previewed do not change its batch.
 
+Once a full-page postback starts, EWL opens a modal processing dialog and suppresses another submission from that page while it is open. A separate client-side guard is unnecessary just to prevent overlapping submits from the same page. A submit before the next preview starts can still apply the currently displayed batch.
+
 Use the generated form item when a filter control maps directly to a page parameter. When several controls together determine one parameter, bind the temporary inputs with [`DataValue<T>` control extensions](client-side.md#temporary-values-with-datavalue) and assign the combined parameter in the intermediate postback’s modification callback.
 
 One way to compose this page is to build the form inside an outer full-save `ExecuteWithActions`, then construct the filter controls inside a nested intermediate scope. Pass only the intermediate action to that inner scope when the filter is preview-only. An inner scope replaces the active actions rather than inheriting them; include the outer actions explicitly only if the controls need to validate for both. See [forms](forms.md#explicit-full-postback-form) for the action ordering.
@@ -114,3 +116,5 @@ The page-wide check rejects changes visible to the postback request before it wr
 ## Verify the whole interaction
 
 Use `ewl-web-testing` to enter values, append repeatedly, confirm old values survive and focus moves to the new row, try an append after a failed save, reach the row limit, and submit successfully. Check durable-state change detection when applicable. Read current contracts in `Core/EnterpriseWebFramework/Layout/Lists/Stack/ExpandableStackList.cs`, `Page Infrastructure/Page Structure/ComponentStateItem.cs`, `Page Infrastructure/Form Submission/PostBack.cs`, and `Page Infrastructure/PageBase.cs` under `Core/EnterpriseWebFramework`.
+
+For a preview-and-save page, also follow the [stale preview test](../../ewl-web-testing/SKILL.md#testing-stale-previews), including the empty state.

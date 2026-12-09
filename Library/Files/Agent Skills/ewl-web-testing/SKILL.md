@@ -311,6 +311,24 @@ database leap-day/DST-date round-trips are distinct checks. Inspect
 `Core/EnterpriseWebFramework/Form Controls/Date and Time/DateControlSetup.cs` when
 selectors, initialization, or submission behavior differ from these details.
 
+### Testing stale previews
+
+Use disposable records. Start with a fresh browser context in a non-live
+installation so the framework warning and its actions are visible. Verify that
+an empty preview renders and that the picker can refresh it. If the save button
+is available with no affected records, verify it reports the empty batch
+without writing.
+
+1. In one page, load a preview and record its affected records and proposed
+   changes.
+2. In a second context or a separate fixture operation, commit a change that
+   alters the proposed batch. Leave the first page open.
+3. Submit the first page. Assert a `409` response to the stale postback, a
+   visible stale-form message, and a rebuilt preview. Check persisted data to
+   confirm the stale submit made no writes; the response alone does not prove it.
+4. Review and submit the refreshed preview. Verify that the expected records
+   changed and that records outside the batch did not.
+
 ### Testing browser caching
 
 Keep the **same browser context alive** across initial retrieval, replacement,

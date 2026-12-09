@@ -2,6 +2,12 @@
 
 For page declarations or hierarchy changes, read [pages](pages.md); for added/moved/reviewed page members, read [member ordering](member-ordering.md). For access restrictions, load `ewl-authorization`. For form actions, read [forms](forms.md).
 
+## UI text casing
+
+Use sentence case for new UI copy: buttons, action links, field labels, headings, table captions and column headers, and messages. Capitalize the first word and retain the spelling and casing of proper names and acronyms. For example, use “Update work orders”, “Current priority”, and “Assigned to”.
+
+Preserve established page titles and navigation names. A tab, breadcrumb, or link that repeats a destination’s title should match that title. A link that describes an action can use sentence case even when its destination has a title-cased name.
+
 ## UI shell and page content
 
 Current EWL pages return `UiPageContent` to use the standard EWF UI. Older documentation may call this an `EwfUiPage`; there is no such class in the current source. Use `BasicPageContent` when building a page without the standard shell. See [pages](pages.md) for page declarations, routing, and parent hierarchy, and [forms](forms.md) for forms, postbacks, and validation.

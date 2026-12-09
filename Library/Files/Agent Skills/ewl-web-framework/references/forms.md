@@ -47,6 +47,8 @@ When reusable controls need to supply work for the save, build them inside the c
 
 Set up the caller’s delegate variable before registering the modification method, and assign it while building the controls. If the controls may be omitted or their validation may be skipped, make it explicit when the delegate can run and what it should do in that case.
 
+Use a deferred delegate when the helper contributes work to the save. Don’t add one just to reorder independent page sections. A preview-only picker can build its section in its own action scope, followed by the batch query and save logic.
+
 ## Generated form items
 
 Generated modification objects supply controls and validation. The first boolean parameter commonly controls whether the field is optional; verify the generated overload instead of extrapolating it to every control.

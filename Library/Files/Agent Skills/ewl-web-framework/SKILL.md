@@ -16,7 +16,7 @@ Choose the task family below and read its reference before implementing or revie
 | Intermediate postbacks, dynamic rows, or component state | [Partial-update workflow](references/partial-updates.md), including state, validation, and focus |
 | Keyboard focus outside the partial-update workflow | [Focus](references/focus.md) |
 | Tables, item limits, sorting/paging, row activation, selection, or reordering | [Tables](references/tables.md) |
-| UI shell, global/entity navigation, actions, tabs, or lookup controls | [UI and navigation](references/ui-navigation.md) |
+| UI text casing, shell, global/entity navigation, actions, tabs, or lookup controls | [UI and navigation](references/ui-navigation.md) |
 | Logos, stylesheets, colors, fonts, or widget themes | [Branding and styling](references/styling.md) |
 
 When adding, moving, or reviewing page members, also read [member ordering](references/member-ordering.md). This applies to code sketches as well as file edits. Cleanup-agent ordering takes precedence; the reference describes logical readability order, not exact runtime invocation order.
