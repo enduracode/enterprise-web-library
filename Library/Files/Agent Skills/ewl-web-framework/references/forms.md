@@ -29,7 +29,13 @@ protected override PageContent getContent() {
 }
 ```
 
-Construct the content, footer button, and controls inside that callback. Controls associate validation with the current actions; `ButtonSetup` captures the current default action. Do not prebuild them outside the intended scope. Allocate new IDs only in the successful modification callback, not while rendering. Reuse the web request’s automatic database connection/modification lifecycle.
+For a single-save form, construct the page content, controls, and footer button inside the full postback’s action scope, as above. Controls register validation with the active actions, and `ButtonSetup` captures the default action. Put a postback where it is used, such as directly in `ExecuteWithActions` or `PostBackBehavior`. Keep it in a local when the same postback instance is deliberately needed in more than one place; don’t share actions between controls just because they are on the same page.
+
+`getContent` starts in the page’s `DataUpdate` scope. A nested `ExecuteWithActions` replaces the active action list for its callback and restores the outer list afterward. Its first action supplies the default unless overridden. To share a control’s validation, explicitly include the outer actions in the inner list. If the intermediate action should be the control’s default, pass `PostBack.CreateIntermediate( ... ).Add( FormState.Current.DataModificationActions )` as the inner action list. The outer list is read before the inner scope starts. See [partial updates](partial-updates.md#preview-and-save) for when to keep actions independent and how secondary validation affects registration.
+
+Allocate new IDs only in the successful modification callback, not while rendering. Reuse the web request’s automatic database connection/modification lifecycle.
+
+For counted success messages, Humanizer’s `ToQuantity` produces the count and the correct noun form. For example, `"work order".ToQuantity( count ) + " updated."` produces “1 work order updated.” or “2 work orders updated.”
 
 ## Modification delegates from form helpers
 

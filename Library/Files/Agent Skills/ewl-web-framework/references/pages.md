@@ -45,6 +45,8 @@ Optional parameters use `// OptionalParameter:` and can have defaults:
 // OptionalParameter: int calendarViewId
 ```
 
+The generator supports `LocalDate?`, but not Noda Time’s `YearMonth?`. To represent a selected month in the URL, use an optional `LocalDate?` set to the first day of that month, and work with `YearMonth` in month-based comparisons and display.
+
 Provide defaults via the generated `specifyParameterDefaults` partial method:
 
 ```csharp

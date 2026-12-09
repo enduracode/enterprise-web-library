@@ -6,6 +6,10 @@ Read [forms](forms.md) for action scopes and conditional validation. Load `ewl-d
 
 `DataValue<T>` tracks a value not directly persisted. It is not hidden-field state that automatically survives requests; control processing supplies posted values when its validation runs.
 
+For temporary form inputs, use the matching `DataValue<T>` extension, such as `ToDropDown` or `ToNumberControl`, in the intended action scope. The extension writes the validated value to the `DataValue`; a manual validation callback that only copies the value is unnecessary. Read `.Value` after validation in the action that uses it. Prefer generated form items for controls backed directly by a modification object or page parameter.
+
+For an optional nullable drop-down, pass only the actual choices and let EWL add the placeholder. An empty default-value item label (`""`) and `placeholderIsValid: true` give a valid, clearable placeholder. An explicit null-ID item takes the placeholder’s place. Use `DropDownSetup.Create( ..., placeholderText: ... )` to customize its text. The nullable numeric `ToDropDown` overloads default `placeholderIsValid` to true; check the overload you use.
+
 ```csharp
 var customerHasBudget = new DataValue<bool>( ServiceOrderId.HasValue, () => serviceOrderRow!.Budget.HasValue );
 ```

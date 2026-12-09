@@ -2,6 +2,54 @@
 
 Read [member ordering](member-ordering.md) when adding or reviewing page members, including code sketches. Read [forms](forms.md) for the save-action scope; load `ewl-data-access` for generated row controls and persistence. This workflow includes state attachment, region boundaries, validation, and focus together.
 
+## Preview and save
+
+When save should apply the last displayed preview, let the intermediate postback own the filter controls and update the URL parameters. On each request, use those parameters to rebuild the batch for the preview and for the save callback. A full save need not validate the current filter controls; edits that have not been previewed do not change its batch.
+
+Use the generated form item when a filter control maps directly to a page parameter. When several controls together determine one parameter, bind the temporary inputs with [`DataValue<T>` control extensions](client-side.md#temporary-values-with-datavalue) and assign the combined parameter in the intermediate postback’s modification callback.
+
+One way to compose this page is to build the form inside an outer full-save `ExecuteWithActions`, then construct the filter controls inside a nested intermediate scope. Pass only the intermediate action to that inner scope when the filter is preview-only. An inner scope replaces the active actions rather than inheriting them; include the outer actions explicitly only if the controls need to validate for both. See [forms](forms.md#explicit-full-postback-form) for the action ordering.
+
+`CreateIntermediate`’s secondary `validationAction` is separate from the list of actions that validate the inner controls. If you omit it, the postback captures the first action in the scope where it is **created**, which is the outer scope if it is an argument to the inner `ExecuteWithActions`. If that secondary action is a postback, a control or button must register it on the page. Just creating it or entering its scope does not register it. A conditional footer can leave it unregistered, causing EWL to throw while rendering the intermediate action’s JavaScript. Intermediate actions supplied by the page shell can capture the same outer action.
+
+If intermediate actions depend on the save postback, keep its button available across those page states. For a batch with no eligible items, guard the save callback with a user-correctable message before writing. If save is intentionally unavailable in some states, make sure the picker and shell are constructed in a scope with a registered secondary action, such as the page’s normal `DataUpdate` scope.
+
+For example, a work-order preview could show the proposed priority assignments for work orders due on or after an optional `LocalDate? startDate`. In this sketch, `getPendingChanges` returns the batch in stable order, or an empty batch until a date is selected. `getPreview` renders it, and `applyChanges` persists it. Construct the preview state from the same batch, and keep the date control outside the results update region so its input survives the refresh.
+
+```csharp
+var changes = getPendingChanges( StartDate );
+return FormState.ExecuteWithActions(
+	PostBack.CreateFull(
+		modificationMethod: () => {
+			if( !changes.Any() )
+				throw new DataModificationException( "No work orders need a priority update." );
+			applyChanges( changes );
+		} ),
+	() => {
+		var previewRegion = new UpdateRegionSet();
+		var filter = FormState.ExecuteWithActions(
+			PostBack.CreateIntermediate( previewRegion, id: "startDate" ),
+			() => parametersModification.GetStartDateFormItem(
+					label: "Due on or after".ToComponents(),
+					controlSetup: DateControlSetup.Create( valueChangedAction: FormState.Current.DefaultAction ) )
+				.ToComponentCollection() );
+
+		var previewState = ComponentStateItem.Create(
+			"preview",
+			changes.Select( i => ( workOrderId: i.row.WorkOrderId, currentPriorityId: i.row.PriorityId, i.newPriorityId ) ).Materialize(),
+			value => value is not null,
+			includeInChangeDetection: true );
+
+		return new UiPageContent( contentFootActions: new ButtonSetup( "Update work orders" ) )
+			.Add( filter )
+			.Add(
+				new FlowIdContainer(
+					new Section( "Affected work orders", getPreview( changes ), style: SectionStyle.Box, etherealContent: previewState.ToCollection() )
+						.ToCollection(),
+					updateRegionSets: previewRegion ) );
+	} );
+```
+
 ## Choose the list abstraction
 
 For an append-only stack starting with one item, prefer `ExpandableStackList`: supply a stable `idBase`, an item getter, and an item limit, then use `GetListWithAddItemContent`. It wires component state, a tail region, and focus and omits the add action at the limit. For persisted initial rows or different state semantics, compose the same mechanisms explicitly as below.
@@ -53,7 +101,15 @@ On full save, validate all relevant controls and domain rules, authorize the aff
 
 ## Durable state and change detection
 
-`ComponentStateItem` supplies hidden-field state available while building the page. `DataValue` supplies temporary values populated by control processing; it is not a substitute for component state. Pass the current persistent value as `durableValue` when state represents durable data and set `includeInChangeDetection: true` when changing it affects what the current action persists. Create it within the intended action scope, attach it to the component tree, validate incoming values, and explicitly persist its value in that action. The flag enables change detection; it does not save state automatically. For a transient append count, use a valid initial/default count and `false`, as above. Never treat client-held state as authorization.
+`ComponentStateItem<T>` supplies hidden-field state available while building the page. `DataValue<T>` supplies temporary values populated by control validation. EWL JSON-serializes and deserializes component state; pass a supported typed value instead of formatting your own string. Attach the item to the component tree, such as through a preview section’s `etherealContent`, inside the region it belongs to.
+
+- **Editable durable state:** Pass the current persisted value as `durableValue`, set `includeInChangeDetection: true`, and create the item in the scope of the actions that use its changes. Validate incoming values and explicitly persist the accepted value in the modification callback.
+- **Read-only concurrency snapshot:** Pass a minimal server-rebuilt projection as `durableValue`, such as tuples of record IDs and the values relevant to the proposed update. Use `Materialize()` to take a read-only snapshot of the projection. EWL hashes the serialized durable value of every attached item opted into change detection before running a postback. This check is page-wide, independent of the item’s action scope. Use deterministic order: reuse the display order if a reorder should invalidate the preview, or sort by a stable key if order should not matter. Save from the server-rebuilt batch without reading or persisting the posted state item’s `Value`.
+- **Transient UI state:** For an append count or similar temporary value, use a valid default and `includeInChangeDetection: false`.
+
+Action-level change detection, such as `skipModificationIfNoChanges`, compares posted state with the durable value using the type’s equality comparer, not the serialized form hash. A deserialized collection can compare unequal even when its elements match. A read-only snapshot can participate in the page-wide check without belonging to an action whose skip decision depends on editable values. Change detection does not persist state or authorize an operation. Validate and authorize the server-side batch separately.
+
+The page-wide check rejects changes visible to the postback request before it writes. It does not lock the query’s results against later writes. Re-reading in the modification callback does not refresh a request’s database snapshot. If the operation needs stronger guarantees for concurrent writes, use an appropriate transaction design; see [transactions and caching](../../ewl-data-access/Transactions%20and%20Caching.md).
 
 ## Verify the whole interaction
 
