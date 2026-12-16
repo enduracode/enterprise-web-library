@@ -1,6 +1,6 @@
 ---
 name: ewl-azure-pipelines
-description: Azure Pipelines CI/CD for EWL systems including build templates, deploy templates, and pipeline code generation
+description: Azure Pipelines for EWL systems, including builds, deployments, pipeline generation, and hosted Update Data refreshes with automatic App Service stop/start.
 ---
 
 ## Overview
@@ -29,6 +29,30 @@ overrides.
   template (copy of Deploy.yml with placeholders resolved)
 - `src/Library/Configuration/Installation/Installations/{Name}/Azure Deploy Pipeline.yml`
   -- per-installation deploy pipeline (generated region + custom region)
+
+## Hosted Update Data: automatic App Service stop/start
+
+The Azure **Update Data** pipeline starts the Installation Support Utility
+(ISU) Container App Job. The ISU itself stops the target App Services, runs
+the data update, then starts them on success. See EWL System Manager’s
+`Installation Support Utility/Operations/UpdateData.cs`. The stop/start calls
+won’t appear in `Azure Update Data Job.yml`. This behavior is specific to the
+hosted refresh, separate from Export Data and the build agent’s `dotnet ewl update-data`.
+
+- **Check the deployed configuration.** The ISU reads the target installation
+  ZIP from storage and uses its `WebApplications` and EWL’s `AzureStatics.GetAppServiceName`
+  to identify standalone apps. A data-only bootstrap with no web apps manages
+  none. Coordinate legacy slots, workers and any other users of the target
+  database separately. Leave the source installation running.
+- **Plan for immediate startup.** The ISU starts every listed app, even one
+  that was already stopped. Complete any required SQL, data and integration
+  safety checks before queuing. Manually stopping an app won’t hold it offline
+  for inspection after the refresh.
+- **Check the exact execution before intervening.** A pipeline timeout or
+  cancellation can leave the ISU running. If the data update throws, the ISU
+  skips the start loop. Check the execution and logs with `ewl-azure-hosting`
+  and verify each app’s state before restarting or retrying. Azure Activity
+  Log identifies stop/start calls by the ISU job’s managed identity.
 
 ## Deploy Pipeline Architecture
 
