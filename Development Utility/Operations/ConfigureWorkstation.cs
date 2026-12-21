@@ -61,6 +61,15 @@ class ConfigureWorkstation: Operation {
 	                                              }
 	                                              & $oc --version
 	                                              Check-Exit 'OpenCode version check'
+	                                              $launcherPath = Join-Path $ocFolder 'oc.cmd'
+	                                              $launcher = '@wt -F -d . "%~dp0opencode.exe" --server http://localhost:45278'
+	                                              if (Test-Path -LiteralPath $launcherPath) {
+	                                                  if ([IO.File]::ReadAllText($launcherPath).TrimEnd() -cne $launcher) {
+	                                                      throw "A different launcher already exists at $launcherPath. Inspect it before retrying."
+	                                                  }
+	                                              } else {
+	                                                  Set-Content -LiteralPath $launcherPath -Value $launcher -Encoding Ascii
+	                                              }
 	                                              $pwsh = Join-Path $env:ProgramFiles 'PowerShell\7\pwsh.exe'
 	                                              if (!(Test-Path -LiteralPath $pwsh)) {
 	                                                  Write-Host 'Installing shared PowerShell 7...'
@@ -327,7 +336,7 @@ class ConfigureWorkstation: Operation {
 					Environment.SetEnvironmentVariable( "PATH", userPath.TrimEnd( ';' ) + ";" + installDirectory, EnvironmentVariableTarget.User );
 				Console.WriteLine( "Server verification passed. Provider sign-in and model selection may be needed in the client before setup can continue." );
 				Console.WriteLine(
-					"For future launches: wt -F -d . opencode --server http://localhost:45278. Restart existing IDE/terminal processes to refresh their environment." );
+					"For future launches, run \"oc\" from any project directory. Restart existing IDE/terminal processes to refresh their environment." );
 				var terminal = new ProcessStartInfo( "wt.exe" ) { UseShellExecute = false };
 				foreach( var argument in new[]
 					        {
