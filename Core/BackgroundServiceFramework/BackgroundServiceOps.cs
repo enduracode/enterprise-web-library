@@ -49,8 +49,7 @@ public static class BackgroundServiceOps {
 
 					builder.Services.AddSerilog();
 
-					using var hostedService = new HostedServiceAdapter( service );
-					builder.Services.AddSingleton<IHostedService>( hostedService );
+					builder.Services.AddHostedService( _ => new HostedServiceAdapter( service ) );
 
 					var host = builder.Build();
 
@@ -60,8 +59,6 @@ public static class BackgroundServiceOps {
 					BackgroundServiceStatics.Init( host.Services );
 
 					host.Run();
-					if( hostedService.ExecuteTask?.Exception is {} exception )
-						throw exception;
 				}
 				finally {
 					Log.CloseAndFlush();
