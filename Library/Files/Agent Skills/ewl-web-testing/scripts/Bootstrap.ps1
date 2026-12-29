@@ -33,8 +33,8 @@ $previousBrowserPath = $env:PLAYWRIGHT_BROWSERS_PATH
 try {
 	$env:PLAYWRIGHT_BROWSERS_PATH = Join-Path $Workspace 'browsers'
 	& dotnet build (Join-Path $Workspace 'Driver\Driver.csproj') --nologo
-	if ($LASTEXITCODE -ne 0) { throw 'Driver build failed. A .NET 10 SDK and NuGet access are required.' }
-	& (Join-Path $Workspace 'Driver\bin\Debug\net10.0\playwright.ps1') install chromium
+	if ($LASTEXITCODE -ne 0) { throw 'Driver build failed. A .NET 11 SDK and NuGet access are required.' }
+	& (Join-Path $Workspace 'Driver\bin\Debug\net11.0\playwright.ps1') install chromium
 	if ($LASTEXITCODE -ne 0) { throw 'Chromium installation failed. Check download access.' }
 }
 finally {

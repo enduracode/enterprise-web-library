@@ -8,10 +8,10 @@ Last updated for Enterprise Web Library version 83.
 ## Requirements
 
 *	Windows 11
-*	Visual Studio 2026 or later (recommended), or the .NET 10 SDK
+*	Visual Studio 2026 version 18.12 or later (recommended), or the .NET 11 SDK
 *	SQL Server 2022 or later, MySQL 8.0 or later, or Oracle Database 12c or later (if you want a relational database)
 
-For servers, the only requirement is Windows Server 2019 or later with IIS enabled.
+For IIS hosting, use Windows Server 2019 or later and install the .NET 11 Hosting Bundle after enabling IIS.
 
 
 ## Creating a new system

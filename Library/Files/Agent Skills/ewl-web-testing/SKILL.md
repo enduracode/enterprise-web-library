@@ -17,7 +17,7 @@ owns generic mechanics. When several users or records match a test criterion,
 enumerate the candidates and ask the user to choose. Do not pick one silently.
 Prefer explicitly authorized temporary records over changing existing data.
 
-Required: PowerShell 7 on Windows, a .NET 10 SDK, the skill’s complete directory,
+Required: PowerShell 7 on Windows, a .NET 11 SDK, the skill’s complete directory,
 and a locally configured/buildable EWL application and database. First bootstrap
 needs NuGet and Playwright browser-download access. No previous OpenCode temp
 directory, driver, browser installation, cookies, or authentication state is needed.
@@ -39,7 +39,7 @@ ewl-web-testing/
     WebTestHelpers.cs
 ```
 
-The project pins Microsoft.Playwright and targets .NET 10. Empty Directory.Build
+The project pins Microsoft.Playwright and targets .NET 11. Empty Directory.Build
 files isolate it from a parent application’s MSBuild imports. It deliberately has
 no EWL dependency. Maintain these sources in EWL’s `Library/Files/Agent Skills/`;
 the DU recursively distributes them to `.agents/skills/`.
